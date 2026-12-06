@@ -16,7 +16,6 @@ import Link from "next/link";
 import { getCurrentUser, getTotalMessageCount } from "@/app/actions/auth";
 import { getRecentActivities } from "@/app/actions/history";
 import { cn } from "@/lib/utils";
-import { AlgoliaSyncButton } from "@/components/search/algolia-sync-button";
 
 export default function DashboardPage() {
   const [user, setUser] = useState<any>(null);
@@ -151,7 +150,6 @@ export default function DashboardPage() {
             ))}
           </div>
           <div className="mt-auto space-y-3 pt-6">
-            <AlgoliaSyncButton />
             <Button className="w-full h-11 sm:h-12 rounded-2xl font-bold bg-neutral-900 text-white hover:bg-neutral-800 shadow-lg">System Logs</Button>
           </div>
         </div>
