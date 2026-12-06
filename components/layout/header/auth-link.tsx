@@ -15,7 +15,7 @@ import {
   DropdownMenuSubContent,
 } from "@/components/ui/dropdown-menu";
 import { logout } from "@/app/actions/auth";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
 import { toast } from "sonner";
 import { useState } from "react";
@@ -24,6 +24,7 @@ type Props = { user: any };
 
 export function DesktopAuthLink({ user }: Props) {
   const router = useRouter();
+  const pathname = usePathname();
   const { theme, setTheme } = useTheme();
   const [lang, setLang] = useState("id");
 
@@ -31,7 +32,7 @@ export function DesktopAuthLink({ user }: Props) {
     try {
       await logout();
       toast.success("Logged out successfully");
-      router.push("/");
+      router.push(`/login?callbackUrl=${encodeURIComponent(pathname || "/dashboard")}`);
       router.refresh();
     } catch (error) {
       toast.error("Failed to logout");
