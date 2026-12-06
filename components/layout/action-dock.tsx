@@ -346,13 +346,10 @@ export function ActionDock() {
           >
             <motion.button
               whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.9 }}
-              onPointerUp={(e) => {
-                // If it was a drag, don't restore
-                if (Math.abs(e.movementX) > 2 || Math.abs(e.movementY) > 2) return;
-                setIsMinimized(false);
-              }}
-              className="h-10 w-10 rounded-full flex items-center justify-center border border-white/20 bg-zinc-900 dark:bg-white shadow-2xl text-white dark:text-zinc-900 backdrop-blur-xl group relative overflow-hidden"
+              whileTap={{ scale: 0.95 }}
+              onDoubleClick={() => setIsMinimized(false)}
+              title="Double-click to open dock"
+              className="h-10 w-10 rounded-full flex items-center justify-center border border-white/20 bg-zinc-900 dark:bg-white shadow-2xl text-white dark:text-zinc-900 backdrop-blur-xl group relative overflow-hidden cursor-grab active:cursor-grabbing"
             >
               <LayoutGrid className="h-4.5 w-4.5 group-hover:rotate-12 transition-transform" />
               <div className="absolute inset-0 bg-white/10 dark:bg-black/5 opacity-0 group-hover:opacity-100 transition-opacity" />
