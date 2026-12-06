@@ -7,17 +7,10 @@ type ToasterProps = React.ComponentProps<typeof Sonner>
 
 const Toaster = ({ ...props }: ToasterProps) => {
   const { theme = "system" } = useTheme()
-  const sonnerTheme: ToasterProps["theme"] = theme?.endsWith("-dark")
-    ? "dark"
-    : theme?.endsWith("-light")
-      ? "light"
-      : theme?.endsWith("-system")
-        ? "system"
-        : (theme as ToasterProps["theme"])
 
   return (
     <Sonner
-      theme={sonnerTheme}
+      theme={theme as ToasterProps["theme"]}
       className="toaster group"
       toastOptions={{
         classNames: {
