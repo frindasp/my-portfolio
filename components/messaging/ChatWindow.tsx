@@ -492,7 +492,7 @@ export default function ChatWindow(): React.ReactElement | null {
                           {typingUsers[c.id]?.length > 0 ? (
                             <span className="text-primary animate-pulse italic font-bold">Sedang mengetik...</span>
                           ) : (
-                            <>{c.userAlias ? `[${c.userAlias}] ` : ""}{c.messages?.[0]?.content || "..."}</>
+                            <>{c.userAlias ? `[${c.userAlias}] ` : ""}{c.messages?.[0]?.content || (c as any).lastMessage?.content || "..."}</>
                           )}
                        </p>
                        {unreadCounts[c.id] !== undefined && (
