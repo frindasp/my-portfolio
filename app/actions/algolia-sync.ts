@@ -66,6 +66,7 @@ export async function syncToAlgolia() {
     const appRoutes = [
       { id: "home", title: "Home", description: "Halaman utama portfolio", url: "/", isProtected: false },
       { id: "about", title: "About", description: "Tentang saya dan pengalaman kerja", url: "/about", isProtected: false },
+      { id: "experience", title: "Experience", description: "Daftar pengalaman kerja", url: "/experience", isProtected: false },
       { id: "portfolio", title: "Portfolio", description: "Daftar proyek dan karya", url: "/portfolio", isProtected: false },
       { id: "contact", title: "Contact", description: "Hubungi saya", url: "/contact", isProtected: false },
       { id: "login", title: "Login", description: "Masuk ke akun Anda", url: "/login", isProtected: false },
