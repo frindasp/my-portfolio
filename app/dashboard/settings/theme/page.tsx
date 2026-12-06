@@ -22,7 +22,9 @@ export default function ThemeSettingsPage() {
     { value: "light", label: "Light Theme (Terang)" },
     { value: "dark", label: "Dark Theme (Gelap)" },
     { value: "system", label: "System Default (Otomatis)" },
-    { value: "liquid-glass", label: "Liquid Glass (Kaca Transparan)" },
+    { value: "liquid-glass-light", label: "Liquid Glass Light" },
+    { value: "liquid-glass-dark", label: "Liquid Glass Dark" },
+    { value: "liquid-glass-system", label: "Liquid Glass System" },
   ];
 
   return (
@@ -52,63 +54,107 @@ export default function ThemeSettingsPage() {
           />
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 pt-4 border-t">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => switchTheme("light")}
-            className={cn(
-              "h-auto flex flex-col items-center justify-center p-4 rounded-2xl border-2 transition-all gap-2 text-center",
-              theme === "light" ? "border-primary bg-primary/10 text-primary" : "border-border hover:bg-muted"
-            )}
-          >
-            <Sun className="h-6 w-6 text-amber-500" />
-            <span className="text-xs font-bold">Light</span>
-          </Button>
-
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => switchTheme("dark")}
-            className={cn(
-              "h-auto flex flex-col items-center justify-center p-4 rounded-2xl border-2 transition-all gap-2 text-center",
-              theme === "dark" ? "border-primary bg-primary/10 text-primary" : "border-border hover:bg-muted"
-            )}
-          >
-            <Moon className="h-6 w-6 text-indigo-400" />
-            <span className="text-xs font-bold">Dark</span>
-          </Button>
-
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => switchTheme("system")}
-            className={cn(
-              "h-auto flex flex-col items-center justify-center p-4 rounded-2xl border-2 transition-all gap-2 text-center",
-              theme === "system" ? "border-primary bg-primary/10 text-primary" : "border-border hover:bg-muted"
-            )}
-          >
-            <Monitor className="h-6 w-6 text-emerald-400" />
-            <span className="text-xs font-bold">System</span>
-          </Button>
-
-          <div
-            className={cn(
-              "flex flex-col items-center justify-center p-3 rounded-2xl border-2 transition-all gap-2 text-center",
-              theme === "liquid-glass" ? "border-primary bg-primary/10" : "border-border"
-            )}
-          >
-            <Sparkles className="h-5 w-5 text-sky-400" />
-            <GlassActionButton
-              onAction={() => switchTheme("liquid-glass")}
-              className="w-full text-xs font-bold"
+        {/* Default Theme Section */}
+        <div className="space-y-3 pt-4 border-t">
+          <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+            Default
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => switchTheme("light")}
+              className={cn(
+                "h-auto flex flex-col items-center justify-center p-4 rounded-2xl border-2 transition-all gap-2 text-center",
+                theme === "light" ? "border-primary bg-primary/10 text-primary" : "border-border hover:bg-muted"
+              )}
             >
-              Liquid Glass
-            </GlassActionButton>
+              <Sun className="h-6 w-6 text-amber-500" />
+              <span className="text-xs font-bold">Light</span>
+            </Button>
+
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => switchTheme("dark")}
+              className={cn(
+                "h-auto flex flex-col items-center justify-center p-4 rounded-2xl border-2 transition-all gap-2 text-center",
+                theme === "dark" ? "border-primary bg-primary/10 text-primary" : "border-border hover:bg-muted"
+              )}
+            >
+              <Moon className="h-6 w-6 text-indigo-400" />
+              <span className="text-xs font-bold">Dark</span>
+            </Button>
+
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => switchTheme("system")}
+              className={cn(
+                "h-auto flex flex-col items-center justify-center p-4 rounded-2xl border-2 transition-all gap-2 text-center",
+                theme === "system" ? "border-primary bg-primary/10 text-primary" : "border-border hover:bg-muted"
+              )}
+            >
+              <Monitor className="h-6 w-6 text-emerald-400" />
+              <span className="text-xs font-bold">System</span>
+            </Button>
+          </div>
+        </div>
+
+        {/* Liquid Glass Theme Section */}
+        <div className="space-y-3 pt-4 border-t">
+          <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+            <Sparkles className="h-3.5 w-3.5 text-sky-400" />
+            Liquid Glass
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+            <div
+              className={cn(
+                "flex flex-col items-center justify-center p-3 rounded-2xl border-2 transition-all gap-2 text-center",
+                theme === "liquid-glass-light" ? "border-primary bg-primary/10" : "border-border"
+              )}
+            >
+              <Sun className="h-5 w-5 text-amber-500" />
+              <GlassActionButton
+                onAction={() => switchTheme("liquid-glass-light")}
+                className="w-full text-xs font-bold"
+              >
+                Glass Light
+              </GlassActionButton>
+            </div>
+
+            <div
+              className={cn(
+                "flex flex-col items-center justify-center p-3 rounded-2xl border-2 transition-all gap-2 text-center",
+                theme === "liquid-glass-dark" ? "border-primary bg-primary/10" : "border-border"
+              )}
+            >
+              <Moon className="h-5 w-5 text-indigo-400" />
+              <GlassActionButton
+                onAction={() => switchTheme("liquid-glass-dark")}
+                className="w-full text-xs font-bold"
+              >
+                Glass Dark
+              </GlassActionButton>
+            </div>
+
+            <div
+              className={cn(
+                "flex flex-col items-center justify-center p-3 rounded-2xl border-2 transition-all gap-2 text-center",
+                theme === "liquid-glass-system" ? "border-primary bg-primary/10" : "border-border"
+              )}
+            >
+              <Monitor className="h-5 w-5 text-emerald-400" />
+              <GlassActionButton
+                onAction={() => switchTheme("liquid-glass-system")}
+                className="w-full text-xs font-bold"
+              >
+                Glass System
+              </GlassActionButton>
+            </div>
           </div>
         </div>
       </div>
     </div>
   );
 }
-
