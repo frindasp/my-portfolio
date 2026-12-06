@@ -6,7 +6,10 @@ const prisma = new PrismaClient()
 export async function GET() {
   try {
     const [about, experiences] = await Promise.all([
-      prisma.about.findFirst(),
+      prisma.about.findFirst({
+        where: { isActive: true },
+        orderBy: { updatedAt: "desc" },
+      }),
       prisma.experience.findMany({
         where: { isActive: true },
         orderBy: { order: "asc" },
