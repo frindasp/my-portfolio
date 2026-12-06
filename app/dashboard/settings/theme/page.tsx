@@ -2,8 +2,10 @@
 
 import { useThemeSwitch } from "@/hooks/use-theme-switch";
 import { useState, useEffect } from "react";
-import { Sun, Moon, Monitor, Palette, Check } from "lucide-react";
+import { Sun, Moon, Monitor, Palette, Sparkles } from "lucide-react";
 import { Combobox } from "@/components/ui/combobox";
+import { Button } from "@/components/ui/button";
+import { GlassActionButton } from "@/components/liquid-glass/glass-action-button";
 import { cn } from "@/lib/utils";
 
 export default function ThemeSettingsPage() {
@@ -20,6 +22,7 @@ export default function ThemeSettingsPage() {
     { value: "light", label: "Light Theme (Terang)" },
     { value: "dark", label: "Dark Theme (Gelap)" },
     { value: "system", label: "System Default (Otomatis)" },
+    { value: "liquid-glass", label: "Liquid Glass (Kaca Transparan)" },
   ];
 
   return (
@@ -49,39 +52,60 @@ export default function ThemeSettingsPage() {
           />
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 pt-4 border-t">
-          <button
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 pt-4 border-t">
+          <Button
+            type="button"
+            variant="outline"
             onClick={() => switchTheme("light")}
             className={cn(
-              "flex flex-col items-center justify-center p-4 rounded-2xl border-2 transition-all gap-2 text-center",
+              "h-auto flex flex-col items-center justify-center p-4 rounded-2xl border-2 transition-all gap-2 text-center",
               theme === "light" ? "border-primary bg-primary/10 text-primary" : "border-border hover:bg-muted"
             )}
           >
             <Sun className="h-6 w-6 text-amber-500" />
             <span className="text-xs font-bold">Light</span>
-          </button>
+          </Button>
 
-          <button
+          <Button
+            type="button"
+            variant="outline"
             onClick={() => switchTheme("dark")}
             className={cn(
-              "flex flex-col items-center justify-center p-4 rounded-2xl border-2 transition-all gap-2 text-center",
+              "h-auto flex flex-col items-center justify-center p-4 rounded-2xl border-2 transition-all gap-2 text-center",
               theme === "dark" ? "border-primary bg-primary/10 text-primary" : "border-border hover:bg-muted"
             )}
           >
             <Moon className="h-6 w-6 text-indigo-400" />
             <span className="text-xs font-bold">Dark</span>
-          </button>
+          </Button>
 
-          <button
+          <Button
+            type="button"
+            variant="outline"
             onClick={() => switchTheme("system")}
             className={cn(
-              "flex flex-col items-center justify-center p-4 rounded-2xl border-2 transition-all gap-2 text-center",
+              "h-auto flex flex-col items-center justify-center p-4 rounded-2xl border-2 transition-all gap-2 text-center",
               theme === "system" ? "border-primary bg-primary/10 text-primary" : "border-border hover:bg-muted"
             )}
           >
             <Monitor className="h-6 w-6 text-emerald-400" />
             <span className="text-xs font-bold">System</span>
-          </button>
+          </Button>
+
+          <div
+            className={cn(
+              "flex flex-col items-center justify-center p-3 rounded-2xl border-2 transition-all gap-2 text-center",
+              theme === "liquid-glass" ? "border-primary bg-primary/10" : "border-border"
+            )}
+          >
+            <Sparkles className="h-5 w-5 text-sky-400" />
+            <GlassActionButton
+              onAction={() => switchTheme("liquid-glass")}
+              className="w-full text-xs font-bold"
+            >
+              Liquid Glass
+            </GlassActionButton>
+          </div>
         </div>
       </div>
     </div>
