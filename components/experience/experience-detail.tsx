@@ -44,7 +44,7 @@ export function ExperienceDetail({ id }: { id: string }) {
 
   if (isLoading) {
     return (
-      <div className="max-w-3xl mx-auto py-8 space-y-6">
+      <div className="w-full py-8 space-y-6">
         <Skeleton className="h-8 w-32" />
         <Skeleton className="h-10 w-2/3" />
         <Skeleton className="h-5 w-48" />
@@ -58,7 +58,7 @@ export function ExperienceDetail({ id }: { id: string }) {
 
   if (isError || !exp) {
     return (
-      <div className="max-w-3xl mx-auto py-16 text-center text-muted-foreground">
+      <div className="w-full py-16 text-center text-muted-foreground">
         <p>Experience not found.</p>
         <Link href="/experience" className="text-primary text-sm underline mt-2 block">
           ← Back to experience
@@ -73,7 +73,7 @@ export function ExperienceDetail({ id }: { id: string }) {
   const portfolios = exp.portfolios ?? []
 
   return (
-    <article className="max-w-3xl mx-auto py-8 space-y-10">
+    <article className="w-full py-8 space-y-10">
       {/* Back nav */}
       <Link
         href="/experience"
