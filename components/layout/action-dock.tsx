@@ -11,6 +11,8 @@ import {
   Globe,
   X,
   LayoutGrid,
+  Sparkles,
+  Blocks,
 } from "lucide-react";
 import { useThemeSwitch } from "@/hooks/use-theme-switch";
 import { useTranslation } from "@/hooks/use-translation";
@@ -22,6 +24,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
@@ -72,6 +75,24 @@ export function ActionDock() {
       if (timer) clearTimeout(timer);
     };
   }, [isMinimized]);
+
+  const activePreset = theme?.startsWith("liquid-glass")
+    ? "liquid-glass"
+    : theme?.startsWith("neo-brutalism")
+      ? "neo-brutalism"
+      : "default";
+
+  const activeMode = theme?.endsWith("-dark") || theme === "dark"
+    ? "dark"
+    : theme?.endsWith("-light") || theme === "light"
+      ? "light"
+      : "system";
+
+  const buildThemeKey = (preset: string, mode: string) => {
+    if (preset === "liquid-glass") return `liquid-glass-${mode}`;
+    if (preset === "neo-brutalism") return `neo-brutalism-${mode}`;
+    return mode;
+  };
 
   const handleChatClick = async () => {
     const user = await getCurrentUser();
@@ -128,41 +149,78 @@ export function ActionDock() {
                     side="top"
                     align="center"
                     sideOffset={15}
-                    className="rounded-2xl p-2 bg-zinc-900/90 dark:bg-white/95 backdrop-blur-lg border border-white/20 dark:border-zinc-200 shadow-2xl min-w-[140px]"
+                    className="rounded-2xl p-2 bg-zinc-900/90 dark:bg-white/95 backdrop-blur-lg border border-white/20 dark:border-zinc-200 shadow-2xl min-w-[160px]"
                   >
                     <DropdownMenuItem
-                      onClick={() => switchTheme("light")}
+                      onClick={() => switchTheme(buildThemeKey(activePreset, "light"))}
                       className="rounded-xl flex items-center justify-between px-3 py-2 cursor-pointer text-white/70 hover:text-white hover:bg-white/10 dark:text-zinc-900/70 dark:hover:text-zinc-900 dark:hover:bg-zinc-900/10 transition-colors text-xs font-semibold"
                     >
                       <div className="flex items-center gap-2">
                         <Sun className="h-4 w-4" />{" "}
                         <span>{t.common.themes.light}</span>
                       </div>
-                      {theme === "light" && (
+                      {activeMode === "light" && (
                         <div className="h-1 w-1 rounded-full bg-white dark:bg-zinc-900 shadow-[0_0_8px_white] dark:shadow-[0_0_8px_rgba(0,0,0,0.5)]" />
                       )}
                     </DropdownMenuItem>
                     <DropdownMenuItem
-                      onClick={() => switchTheme("dark")}
+                      onClick={() => switchTheme(buildThemeKey(activePreset, "dark"))}
                       className="rounded-xl flex items-center justify-between px-3 py-2 cursor-pointer text-white/70 hover:text-white hover:bg-white/10 dark:text-zinc-900/70 dark:hover:text-zinc-900 dark:hover:bg-zinc-900/10 transition-colors text-xs font-semibold"
                     >
                       <div className="flex items-center gap-2">
                         <Moon className="h-4 w-4" />{" "}
                         <span>{t.common.themes.dark}</span>
                       </div>
-                      {theme === "dark" && (
+                      {activeMode === "dark" && (
                         <div className="h-1 w-1 rounded-full bg-white dark:bg-zinc-900 shadow-[0_0_8px_white] dark:shadow-[0_0_8px_rgba(0,0,0,0.5)]" />
                       )}
                     </DropdownMenuItem>
                     <DropdownMenuItem
-                      onClick={() => switchTheme("system")}
+                      onClick={() => switchTheme(buildThemeKey(activePreset, "system"))}
                       className="rounded-xl flex items-center justify-between px-3 py-2 cursor-pointer text-white/70 hover:text-white hover:bg-white/10 dark:text-zinc-900/70 dark:hover:text-zinc-900 dark:hover:bg-zinc-900/10 transition-colors text-xs font-semibold"
                     >
                       <div className="flex items-center gap-2">
                         <Monitor className="h-4 w-4" />{" "}
                         <span>{t.common.themes.system}</span>
                       </div>
-                      {theme === "system" && (
+                      {activeMode === "system" && (
+                        <div className="h-1 w-1 rounded-full bg-white dark:bg-zinc-900 shadow-[0_0_8px_white] dark:shadow-[0_0_8px_rgba(0,0,0,0.5)]" />
+                      )}
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator className="my-1 bg-white/10 dark:bg-zinc-900/10" />
+                    <DropdownMenuItem
+                      onClick={() => switchTheme(buildThemeKey("default", activeMode))}
+                      className="rounded-xl flex items-center justify-between px-3 py-2 cursor-pointer text-white/70 hover:text-white hover:bg-white/10 dark:text-zinc-900/70 dark:hover:text-zinc-900 dark:hover:bg-zinc-900/10 transition-colors text-xs font-semibold"
+                    >
+                      <div className="flex items-center gap-2">
+                        <LayoutGrid className="h-4 w-4" />{" "}
+                        <span>Default</span>
+                      </div>
+                      {activePreset === "default" && (
+                        <div className="h-1 w-1 rounded-full bg-white dark:bg-zinc-900 shadow-[0_0_8px_white] dark:shadow-[0_0_8px_rgba(0,0,0,0.5)]" />
+                      )}
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      onClick={() => switchTheme(buildThemeKey("liquid-glass", activeMode))}
+                      className="rounded-xl flex items-center justify-between px-3 py-2 cursor-pointer text-white/70 hover:text-white hover:bg-white/10 dark:text-zinc-900/70 dark:hover:text-zinc-900 dark:hover:bg-zinc-900/10 transition-colors text-xs font-semibold"
+                    >
+                      <div className="flex items-center gap-2">
+                        <Sparkles className="h-4 w-4" />{" "}
+                        <span>Liquid Glass</span>
+                      </div>
+                      {activePreset === "liquid-glass" && (
+                        <div className="h-1 w-1 rounded-full bg-white dark:bg-zinc-900 shadow-[0_0_8px_white] dark:shadow-[0_0_8px_rgba(0,0,0,0.5)]" />
+                      )}
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      onClick={() => switchTheme(buildThemeKey("neo-brutalism", activeMode))}
+                      className="rounded-xl flex items-center justify-between px-3 py-2 cursor-pointer text-white/70 hover:text-white hover:bg-white/10 dark:text-zinc-900/70 dark:hover:text-zinc-900 dark:hover:bg-zinc-900/10 transition-colors text-xs font-semibold"
+                    >
+                      <div className="flex items-center gap-2">
+                        <Blocks className="h-4 w-4" />{" "}
+                        <span>Neo-Brutalism</span>
+                      </div>
+                      {activePreset === "neo-brutalism" && (
                         <div className="h-1 w-1 rounded-full bg-white dark:bg-zinc-900 shadow-[0_0_8px_white] dark:shadow-[0_0_8px_rgba(0,0,0,0.5)]" />
                       )}
                     </DropdownMenuItem>

@@ -2,7 +2,7 @@
 
 import { useThemeSwitch } from "@/hooks/use-theme-switch";
 import { useState, useEffect } from "react";
-import { Sun, Moon, Monitor, Palette, Sparkles } from "lucide-react";
+import { Sun, Moon, Monitor, Palette, Sparkles, Blocks } from "lucide-react";
 import { Combobox } from "@/components/ui/combobox";
 import { Button } from "@/components/ui/button";
 import { GlassActionButton } from "@/components/liquid-glass/glass-action-button";
@@ -25,6 +25,9 @@ export default function ThemeSettingsPage() {
     { value: "liquid-glass-light", label: "Liquid Glass Light" },
     { value: "liquid-glass-dark", label: "Liquid Glass Dark" },
     { value: "liquid-glass-system", label: "Liquid Glass System" },
+    { value: "neo-brutalism-light", label: "Neo-Brutalism Light" },
+    { value: "neo-brutalism-dark", label: "Neo-Brutalism Dark" },
+    { value: "neo-brutalism-system", label: "Neo-Brutalism System" },
   ];
 
   return (
@@ -152,6 +155,60 @@ export default function ThemeSettingsPage() {
                 Glass System
               </GlassActionButton>
             </div>
+          </div>
+        </div>
+
+        {/* Neo-Brutalism Theme Section */}
+        <div className="space-y-3 pt-4 border-t">
+          <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+            <Blocks className="h-3.5 w-3.5 text-amber-500" />
+            Neo-Brutalism
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => switchTheme("neo-brutalism-light")}
+              className={cn(
+                "h-auto flex flex-col items-center justify-center p-4 rounded-lg border-2 shadow-[3px_3px_0px_0px_currentColor] transition-all gap-2 text-center",
+                theme === "neo-brutalism-light"
+                  ? "border-primary bg-primary/10 text-primary"
+                  : "border-border hover:bg-muted"
+              )}
+            >
+              <Sun className="h-6 w-6 text-amber-500" />
+              <span className="text-xs font-bold">Brutalism Light</span>
+            </Button>
+
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => switchTheme("neo-brutalism-dark")}
+              className={cn(
+                "h-auto flex flex-col items-center justify-center p-4 rounded-lg border-2 shadow-[3px_3px_0px_0px_currentColor] transition-all gap-2 text-center",
+                theme === "neo-brutalism-dark"
+                  ? "border-primary bg-primary/10 text-primary"
+                  : "border-border hover:bg-muted"
+              )}
+            >
+              <Moon className="h-6 w-6 text-indigo-400" />
+              <span className="text-xs font-bold">Brutalism Dark</span>
+            </Button>
+
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => switchTheme("neo-brutalism-system")}
+              className={cn(
+                "h-auto flex flex-col items-center justify-center p-4 rounded-lg border-2 shadow-[3px_3px_0px_0px_currentColor] transition-all gap-2 text-center",
+                theme === "neo-brutalism-system"
+                  ? "border-primary bg-primary/10 text-primary"
+                  : "border-border hover:bg-muted"
+              )}
+            >
+              <Monitor className="h-6 w-6 text-emerald-400" />
+              <span className="text-xs font-bold">Brutalism System</span>
+            </Button>
           </div>
         </div>
       </div>

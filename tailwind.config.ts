@@ -1,7 +1,15 @@
 import type { Config } from "tailwindcss";
 
 export default {
-    darkMode: ["class"],
+    darkMode: [
+      "variant",
+      [
+        "&:where(.dark, .dark *)",
+        "&:where(.is-dark, .is-dark *)",
+        "&:where(.liquid-glass-dark, .liquid-glass-dark *)",
+        "&:where(.neo-brutalism-dark, .neo-brutalism-dark *)",
+      ],
+    ],
     content: [
     "./pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./components/**/*.{js,ts,jsx,tsx,mdx}",

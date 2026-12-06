@@ -3,6 +3,12 @@ export const common = {
     light: "Mode Terang",
     dark: "Mode Gelap",
     system: "Mode Sistem",
+    "liquid-glass-light": "Liquid Glass Terang",
+    "liquid-glass-dark": "Liquid Glass Gelap",
+    "liquid-glass-system": "Liquid Glass Sistem",
+    "neo-brutalism-light": "Neo-Brutalism Terang",
+    "neo-brutalism-dark": "Neo-Brutalism Gelap",
+    "neo-brutalism-system": "Neo-Brutalism Sistem",
   },
   status: {
     activated: "Teraktivasi",

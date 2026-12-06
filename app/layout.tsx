@@ -54,6 +54,9 @@ export default function RootLayout({
           "liquid-glass-light",
           "liquid-glass-dark",
           "liquid-glass-system",
+          "neo-brutalism-light",
+          "neo-brutalism-dark",
+          "neo-brutalism-system",
         ]}>
         <body
           className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
