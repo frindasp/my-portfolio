@@ -46,7 +46,15 @@ export default function RootLayout({
         attribute={"class"}
         defaultTheme="system"
         enableSystem
-        disableTransitionOnChange>
+        disableTransitionOnChange
+        themes={[
+          "light",
+          "dark",
+          "system",
+          "liquid-glass-light",
+          "liquid-glass-dark",
+          "liquid-glass-system",
+        ]}>
         <body
           className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
             <QueryProvider>
