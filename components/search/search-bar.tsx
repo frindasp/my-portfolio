@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from "react"
 import { Search as SearchIcon, X, Tag, Briefcase, FileText, Loader2, ArrowRight } from "lucide-react"
 import { searchClient, aa } from "@/lib/algolia-client"
+import { getAuthStatus } from "@/app/actions/auth"
 import Link from "next/link"
 import { useClickAway } from "react-use"
 
@@ -16,6 +17,7 @@ export function AlgoliaSearch() {
   const [results, setResults] = useState<any[]>([])
   const [queryID, setQueryID] = useState<string | undefined>()
   const [isLoading, setIsLoading] = useState(false)
+  const [isAuthenticated, setIsAuthenticated] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
@@ -34,6 +36,7 @@ export function AlgoliaSearch() {
 
   useEffect(() => {
     if (isOpen) {
+      getAuthStatus().then(setIsAuthenticated).catch(() => setIsAuthenticated(false))
       setTimeout(() => {
         inputRef.current?.focus()
       }, 100)
@@ -56,6 +59,7 @@ export function AlgoliaSearch() {
               query: query,
               hitsPerPage: 8,
               clickAnalytics: true,
+              ...(!isAuthenticated ? { filters: "NOT isProtected:true" } : {}),
             },
           ],
         })
@@ -75,7 +79,7 @@ export function AlgoliaSearch() {
     }, 300)
 
     return () => clearTimeout(timer)
-  }, [query])
+  }, [query, isAuthenticated])
 
   return (
     <div className="relative">

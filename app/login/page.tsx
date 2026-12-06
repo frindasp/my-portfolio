@@ -13,6 +13,7 @@ import {
   forgotPassword,
   resetPassword 
 } from "@/app/actions/messaging";
+import { verifyResetOTP, verifyGoogleForReset } from "@/app/actions/auth";
 import { GoogleOAuthProvider, GoogleLogin } from "@react-oauth/google";
 import { 
   generateAuthenticationOptionsAction, 
@@ -33,6 +34,7 @@ function LoginForm() {
   const [confirmNewPassword, setConfirmNewPassword] = useState("");
   const [otp, setOtp] = useState("");
   const [mode, setMode] = useState<"password" | "otp" | "forgot" | "passkey-2fa" | "register">("password");
+  const [forgotEligible, setForgotEligible] = useState(false);
   const [step, setStep] = useState(1); // 1: Input, 2: Verification
   const [loading, setLoading] = useState(false);
   const [countdown, setCountdown] = useState(0);
@@ -243,6 +245,7 @@ function LoginForm() {
       const res = await forgotPassword(email);
       if (res.success) {
         toast.success(res.message || "Reset request sent! Please ask admin for your code.");
+        setForgotEligible(false);
         setStep(2);
         setCountdown(60);
       } else {
@@ -250,6 +253,51 @@ function LoginForm() {
       }
     } catch (err) {
       toast.error("Something went wrong");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Verify Reset OTP eligibility before allowing password change
+  const handleVerifyResetOTP = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email || otp.length < 6) return;
+    setLoading(true);
+    try {
+      const res = await verifyResetOTP(email, otp);
+      if (res.success) {
+        toast.success("OTP terverifikasi! Silakan masukkan password baru.");
+        setForgotEligible(true);
+      } else {
+        toast.error(res.error || "Kode OTP tidak valid atau sudah kadaluarsa");
+      }
+    } catch (err) {
+      toast.error("Gagal memverifikasi OTP");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Verify Google account eligibility for password reset
+  const handleGoogleResetSuccess = async (credentialResponse: any) => {
+    if (!credentialResponse.credential) {
+      toast.error("Google authentication failed");
+      return;
+    }
+    setLoading(true);
+    try {
+      const res = await verifyGoogleForReset(credentialResponse.credential);
+      if (res.success && res.email && res.resetToken) {
+        setEmail(res.email);
+        setOtp(res.resetToken);
+        setForgotEligible(true);
+        setStep(2);
+        toast.success("Akun Google terverifikasi! Silakan masukkan password baru.");
+      } else {
+        toast.error(res.error || "Akun Google tidak memenuhi syarat untuk reset password");
+      }
+    } catch (err) {
+      toast.error("Gagal memverifikasi akun Google");
     } finally {
       setLoading(false);
     }
@@ -270,6 +318,7 @@ function LoginForm() {
         toast.success("Password reset successful! You can now login.");
         setMode("password");
         setStep(1);
+        setForgotEligible(false);
         setPassword("");
         setConfirmNewPassword("");
         setOtp("");
@@ -448,15 +497,37 @@ function LoginForm() {
                 </Button>
                 
                 {mode === "forgot" && (
-                  <Button 
-                    type="button" 
-                    variant="outline" 
-                    onClick={() => handlePasskeyAuth()}
-                    className="w-full h-12 rounded-xl text-xs font-bold border-primary/20 text-primary hover:bg-primary/5"
-                    disabled={loading}
-                  >
-                    <Fingerprint className="mr-2 h-4 w-4" /> Verify with Passkey instead
-                  </Button>
+                  <div className="space-y-2.5">
+                    <div className="relative flex py-1 items-center">
+                      <div className="flex-grow border-t border-muted"></div>
+                      <span className="flex-shrink mx-3 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">atau verifikasi dengan</span>
+                      <div className="flex-grow border-t border-muted"></div>
+                    </div>
+                    {process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID && (
+                      <div className="flex justify-center w-full">
+                        <GoogleOAuthProvider clientId={process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID}>
+                          <GoogleLogin
+                            onSuccess={handleGoogleResetSuccess}
+                            onError={() => toast.error("Google verification failed")}
+                            theme="outline"
+                            size="large"
+                            text="continue_with"
+                            shape="pill"
+                            width="100%"
+                          />
+                        </GoogleOAuthProvider>
+                      </div>
+                    )}
+                    <Button 
+                      type="button" 
+                      variant="outline" 
+                      onClick={() => handlePasskeyAuth()}
+                      className="w-full h-12 rounded-xl text-xs font-bold border-primary/20 text-primary hover:bg-primary/5"
+                      disabled={loading}
+                    >
+                      <Fingerprint className="mr-2 h-4 w-4" /> Verify with Passkey instead
+                    </Button>
+                  </div>
                 )}
                 
                 {mode === "password" && (
@@ -637,18 +708,20 @@ function LoginForm() {
               </div>
             ) : (
               /* Standard OTP / Forgot Password Form */
-              <form onSubmit={mode === "forgot" ? handleResetPassword : handleVerifyOTP} className="space-y-4">
-                <div className="space-y-2">
-                  <div className="flex justify-between items-center ml-1">
-                    <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Verification Code</label>
-                    <button type="button" onClick={() => setStep(1)} className="text-[10px] text-primary hover:underline flex items-center font-bold">
-                      <ArrowLeft className="mr-1 h-3 w-3" /> Change Email
-                    </button>
+              <form onSubmit={mode === "forgot" ? (forgotEligible ? handleResetPassword : handleVerifyResetOTP) : handleVerifyOTP} className="space-y-4">
+                {!(mode === "forgot" && forgotEligible) && (
+                  <div className="space-y-2">
+                    <div className="flex justify-between items-center ml-1">
+                      <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Verification Code</label>
+                      <button type="button" onClick={() => { setStep(1); setForgotEligible(false); }} className="text-[10px] text-primary hover:underline flex items-center font-bold">
+                        <ArrowLeft className="mr-1 h-3 w-3" /> Change Email
+                      </button>
+                    </div>
+                    <Input type="text" maxLength={6} value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))} required className="rounded-xl h-12 text-center text-2xl tracking-[0.5em] font-mono bg-muted/30 focus:bg-background border-muted" disabled={loading} autoFocus />
                   </div>
-                  <Input type="text" maxLength={6} value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))} required className="rounded-xl h-12 text-center text-2xl tracking-[0.5em] font-mono bg-muted/30 focus:bg-background border-muted" disabled={loading} autoFocus />
-                </div>
+                )}
     
-                {(mode === "forgot" || mode === "register" || (mode === "otp" && isNewUserFromContact)) && (
+                {((mode === "forgot" && forgotEligible) || mode === "register" || (mode === "otp" && isNewUserFromContact)) && (
                    <div className="space-y-2">
                       <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground ml-1">{mode === "forgot" ? "New Password" : "Set Password"}</label>
                       <div className="relative">
@@ -671,7 +744,7 @@ function LoginForm() {
                    </div>
                 )}
     
-                {(mode === "forgot" || mode === "register" || (mode === "otp" && isNewUserFromContact)) && (
+                {((mode === "forgot" && forgotEligible) || mode === "register" || (mode === "otp" && isNewUserFromContact)) && (
                    <div className="space-y-2">
                       <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground ml-1">Confirm {mode === "forgot" ? "New Password" : "Password"}</label>
                       <div className="relative">
@@ -697,15 +770,17 @@ function LoginForm() {
                    </div>
                 )}
     
-                <Button type="submit" className="w-full h-12 rounded-xl text-base font-bold shadow-lg shadow-primary/20" disabled={loading || otp.length < 6}>
-                  {loading ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : (mode === "forgot" ? "Reset & Update" : mode === "register" || isNewUserFromContact ? "Register & Login" : "Verify & Login")}
+                <Button type="submit" className="w-full h-12 rounded-xl text-base font-bold shadow-lg shadow-primary/20" disabled={loading || (!(mode === "forgot" && forgotEligible) && otp.length < 6)}>
+                  {loading ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : (mode === "forgot" ? (forgotEligible ? "Reset & Update" : "Verify OTP") : mode === "register" || isNewUserFromContact ? "Register & Login" : "Verify & Login")}
                 </Button>
                 
-                <div className="text-center">
-                  <button type="button" onClick={handleResendCode} disabled={countdown > 0 || loading} className="text-xs text-muted-foreground hover:text-primary transition-colors disabled:opacity-50 font-medium">
-                    {countdown > 0 ? `Resend code in ${countdown}s` : "Didn't get a code? Resend"}
-                  </button>
-                </div>
+                {!(mode === "forgot" && forgotEligible) && (
+                  <div className="text-center">
+                    <button type="button" onClick={handleResendCode} disabled={countdown > 0 || loading} className="text-xs text-muted-foreground hover:text-primary transition-colors disabled:opacity-50 font-medium">
+                      {countdown > 0 ? `Resend code in ${countdown}s` : "Didn't get a code? Resend"}
+                    </button>
+                  </div>
+                )}
               </form>
             )}
           </div>

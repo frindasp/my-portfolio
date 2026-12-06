@@ -41,7 +41,8 @@ export async function syncToAlgolia() {
         company: p.experience?.company || "",
         role: p.experience?.role || "",
         image: p.images[0]?.url || "",
-        url: `/portfolio/${p.id}`
+        url: `/portfolio/${p.id}`,
+        isProtected: false
       })
     })
 
@@ -56,11 +57,43 @@ export async function syncToAlgolia() {
         tags: e.skills.map(s => s.name),
         company: e.company,
         role: e.role,
-        url: `/about` // Or /experience/${e.id} if you have that page
+        url: `/about`, // Or /experience/${e.id} if you have that page
+        isProtected: false
       })
     })
 
-    // 3. Save to Algolia
+    // 2b. Add Application Routes (Public & Protected)
+    const appRoutes = [
+      { id: "home", title: "Home", description: "Halaman utama portfolio", url: "/", isProtected: false },
+      { id: "about", title: "About", description: "Tentang saya dan pengalaman kerja", url: "/about", isProtected: false },
+      { id: "portfolio", title: "Portfolio", description: "Daftar proyek dan karya", url: "/portfolio", isProtected: false },
+      { id: "contact", title: "Contact", description: "Hubungi saya", url: "/contact", isProtected: false },
+      { id: "login", title: "Login", description: "Masuk ke akun Anda", url: "/login", isProtected: false },
+      { id: "dashboard", title: "Dashboard", description: "Dashboard pengguna", url: "/dashboard", isProtected: true },
+      { id: "dashboard-settings-password", title: "Password Settings", description: "Ubah atau buat password akun", url: "/dashboard/settings/password", isProtected: true },
+      { id: "dashboard-settings-avatar", title: "Avatar Settings", description: "Ubah foto profil akun", url: "/dashboard/settings/avatar", isProtected: true },
+      { id: "dashboard-messages", title: "Messages", description: "Pesan dan percakapan", url: "/dashboard/messages", isProtected: true },
+    ]
+
+    appRoutes.forEach(r => {
+      records.push({
+        objectID: `route-${r.id}`,
+        id: r.id,
+        type: "route",
+        title: r.title,
+        description: r.description,
+        url: r.url,
+        isProtected: r.isProtected
+      })
+    })
+
+    // 3. Configure faceting for isProtected and save to Algolia
+    await algoliaClient.setSettings({
+      indexName: INDEX_NAME,
+      indexSettings: {
+        attributesForFaceting: ["filterOnly(isProtected)"]
+      }
+    })
     // Use saveObjects (plural) for batch update
     await algoliaClient.saveObjects({
       indexName: INDEX_NAME,

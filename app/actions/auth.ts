@@ -217,6 +217,96 @@ export async function forgotPassword(email: string) {
 }
 
 /**
+ * Verify OTP eligibility before allowing password reset
+ */
+export async function verifyResetOTP(email: string, token: string) {
+  if (!email || !token) return { success: false, error: "Email and OTP are required" };
+
+  try {
+    const vt = await prisma.verificationToken.findUnique({
+      where: { email_token: { email, token } },
+    });
+
+    if (!vt || vt.expires < new Date()) {
+      return { success: false, error: "Invalid or expired OTP" };
+    }
+
+    let userRole = await prisma.role.findUnique({ where: { name: "User" } });
+    if (!userRole) {
+      userRole = await prisma.role.create({ data: { name: "User" } });
+    }
+
+    const user = await prisma.user.findFirst({
+      where: { email, roleId: userRole.id },
+      select: { id: true },
+    });
+
+    if (!user) {
+      return { success: false, error: "No user found with this email" };
+    }
+
+    return { success: true };
+  } catch (error) {
+    console.error("Verify Reset OTP Error:", error);
+    return { success: false, error: "Failed to verify OTP." };
+  }
+}
+
+/**
+ * Verify Google account eligibility for password reset
+ */
+export async function verifyGoogleForReset(credential: string) {
+  if (!credential) {
+    return { success: false, error: "Google credential is required" };
+  }
+
+  try {
+    const verifyRes = await fetch(
+      `https://oauth2.googleapis.com/tokeninfo?id_token=${credential}`
+    );
+
+    if (!verifyRes.ok) {
+      return { success: false, error: "Invalid Google credential" };
+    }
+
+    const payload = await verifyRes.json();
+    const googleEmail = payload.email as string | undefined;
+
+    if (!googleEmail) {
+      return { success: false, error: "Email not provided by Google account" };
+    }
+
+    let userRole = await prisma.role.findUnique({ where: { name: "User" } });
+    if (!userRole) {
+      userRole = await prisma.role.create({ data: { name: "User" } });
+    }
+
+    const user = await prisma.user.findFirst({
+      where: { email: googleEmail, roleId: userRole.id },
+      select: { id: true },
+    });
+
+    if (!user) {
+      return { success: false, error: "Akun Google ini belum terdaftar" };
+    }
+
+    const resetToken = Math.floor(100000 + Math.random() * 900000).toString();
+    const expires = new Date(Date.now() + 15 * 60 * 1000);
+
+    await prisma.verificationToken.upsert({
+      where: { email_token: { email: googleEmail, token: resetToken } },
+      update: { expires },
+      create: { email: googleEmail, token: resetToken, expires },
+    });
+
+    return { success: true, email: googleEmail, resetToken };
+  } catch (error) {
+    console.error("Verify Google For Reset Error:", error);
+    return { success: false, error: "Failed to verify Google account." };
+  }
+}
+
+/**
  * Reset password using OTP
  */
 export async function resetPassword(email: string, token: string, newPw: string) {
@@ -430,6 +520,32 @@ export async function updateCurrentUserFullName(fullName: string) {
   }
 }
 
+export async function getAuthStatus() {
+  const cookieStore = await cookies();
+  return Boolean(cookieStore.get("portfolio_session")?.value);
+}
+
+export async function getPasswordStatus() {
+  const cookieStore = await cookies();
+  const userId = cookieStore.get("portfolio_session")?.value;
+  if (!userId) {
+    return { hasPassword: true, email: "" };
+  }
+
+  try {
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { password: true, email: true },
+    });
+    return {
+      hasPassword: Boolean(user?.password && user.password.length > 0),
+      email: user?.email || "",
+    };
+  } catch {
+    return { hasPassword: true, email: "" };
+  }
+}
+
 export async function changePassword({
   currentPassword,
   newPassword,
@@ -437,8 +553,8 @@ export async function changePassword({
   currentPassword?: string;
   newPassword?: string;
 }) {
-  if (!currentPassword || !newPassword) {
-    return { success: false, error: "Password saat ini dan password baru harus diisi" };
+  if (!newPassword) {
+    return { success: false, error: "Password baru harus diisi" };
   }
 
   if (newPassword.length < 6) {
@@ -460,9 +576,14 @@ export async function changePassword({
       return { success: false, error: "User tidak ditemukan" };
     }
 
-    const isValid = await bcrypt.compare(currentPassword, user.password);
-    if (!isValid) {
-      return { success: false, error: "Password saat ini salah" };
+    if (user.password && user.password.length > 0) {
+      if (!currentPassword) {
+        return { success: false, error: "Password saat ini harus diisi" };
+      }
+      const isValid = await bcrypt.compare(currentPassword, user.password);
+      if (!isValid) {
+        return { success: false, error: "Password saat ini salah" };
+      }
     }
 
     const hashedPassword = await bcrypt.hash(newPassword, 10);
