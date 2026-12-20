@@ -20,7 +20,7 @@ export default function SettingsLayout({ children }: { children: React.ReactNode
   ];
 
   return (
-    <div className="flex flex-col h-full min-h-0 gap-4 max-w-6xl w-full mx-auto">
+    <div className="flex flex-col h-full min-h-0 gap-4 w-full">
       {/* Settings Tab Navigation Header */}
       <div className="shrink-0 flex items-center gap-1.5 p-1.5 bg-card/60 backdrop-blur-md border rounded-2xl overflow-x-auto no-scrollbar">
         {settingTabs.map((tab) => {

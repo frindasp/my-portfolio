@@ -78,4 +78,19 @@ export const common = {
     verify: "Verifikasi",
     backToLogin: "Kembali ke Login",
   },
+  public: {
+    backToPortfolio: "Kembali ke portofolio",
+    backToExperience: "Kembali ke pengalaman",
+    noProjects: "Belum ada proyek",
+    checkBackSoon: "Nantikan pembaruan portofolio selanjutnya.",
+    loadPortfolioError: "Gagal memuat portofolio. Silakan coba lagi.",
+    loadAboutError: "Gagal memuat konten. Silakan coba lagi.",
+    loadExperienceError: "Gagal memuat pengalaman. Silakan coba lagi.",
+    projectNotFound: "Proyek tidak ditemukan.",
+    experienceNotFound: "Pengalaman tidak ditemukan.",
+    present: "Saat ini",
+  },
+  messaging: {
+    liveChat: "Chat Langsung",
+  },
 };

@@ -379,58 +379,87 @@ html:is(.neo-brutalism-light, .neo-brutalism-dark, .neo-brutalism-system) button
   to { transform: scale(1.06); }
 }
 
-/* Profile card: 3D tilt with light that follows the pointer */
-@property --x {
-  syntax: "<number>";
-  inherits: true;
-  initial-value: 0.5;
+/* Brand accent: violet by default, the preset's own primary elsewhere */
+:root {
+  --brand: 248 73% 64%;
+  --brand-foreground: 0 0% 100%;
+  --brand-text: 249 69% 58%;
+  --glow-warm: 325 70% 80%;
+  --glow-cool: 225 95% 78%;
 }
-@property --y {
-  syntax: "<number>";
-  inherits: true;
-  initial-value: 0.5;
+.dark {
+  --brand-text: 247 100% 81%;
+  --glow-warm: 310 35% 62%;
+  --glow-cool: 230 47% 50%;
 }
+html:is(.liquid-glass-light, .liquid-glass-dark, .liquid-glass-system, .neo-brutalism-light, .neo-brutalism-dark, .neo-brutalism-system) {
+  --brand: var(--primary);
+  --brand-foreground: var(--primary-foreground);
+  --brand-text: var(--primary);
+}
+html:is(.liquid-glass-light, .liquid-glass-dark, .liquid-glass-system) {
+  --glow-warm: 271 85% 70%;
+  --glow-cool: 190 90% 60%;
+}
+html:is(.neo-brutalism-light, .neo-brutalism-dark, .neo-brutalism-system) {
+  --glow-warm: 340 90% 68%;
+  --glow-cool: 52 96% 62%;
+}
+html:is(.neo-brutalism-light, .neo-brutalism-dark, .neo-brutalism-system) a.bg-brand {
+  border: 2px solid hsl(var(--border));
+  box-shadow: 3px 3px 0 hsl(var(--border));
+}
+
+/* Profile card: slight 3D tilt, with a soft light that follows the pointer */
+@property --x { syntax: "<number>"; inherits: true; initial-value: 0.5; }
+@property --y { syntax: "<number>"; inherits: true; initial-value: 0.5; }
+@property --light-x { syntax: "<percentage>"; inherits: true; initial-value: 30%; }
+@property --light-y { syntax: "<percentage>"; inherits: true; initial-value: 0%; }
 .home-tilt {
   perspective: 1100px;
-  transition: --x 0.35s ease-out, --y 0.35s ease-out;
-  animation: home-sway 9s ease-in-out infinite;
-}
-.home-tilt:hover {
-  animation: none;
+  transition: --x 0.4s ease-out, --y 0.4s ease-out, --light-x 0.6s ease-out, --light-y 0.6s ease-out;
 }
 .home-tilt-card {
-  transform: rotateX(calc((0.5 - var(--y)) * 14deg)) rotateY(calc((var(--x) - 0.5) * 18deg));
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.16),
-    inset 0 1px 1px rgba(255, 255, 255, 0.45),
-    calc((0.5 - var(--x)) * 50px) calc(30px + (0.5 - var(--y)) * 40px) 70px rgba(0, 0, 0, 0.45);
+  --pass-text: #1d1836;
+  --pass-bg: linear-gradient(135deg, #ffffff, #f0edfd 45%, #c9bef5);
+  --pass-rim: #ffffff;
+  --pass-arc: #7a66ea;
+  --pass-light: rgba(150, 130, 255, 0.28);
+  --pass-shadow: inset 0 0 0 1px rgba(110, 90, 220, 0.22), 0 30px 60px -20px rgba(70, 50, 160, 0.35);
+  color: var(--pass-text);
+  background: var(--pass-bg);
+  box-shadow: var(--pass-shadow);
+  transform: rotateX(calc((0.5 - var(--y)) * 6deg)) rotateY(calc((var(--x) - 0.5) * 8deg));
 }
-.home-arc {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(2px);
-  translate: calc((var(--x) - 0.5) * -36px) calc((var(--y) - 0.5) * -20px);
-  background: linear-gradient(100deg, rgba(124, 104, 235, 0.35), transparent 45%);
-  box-shadow:
-    inset 8px -4px 14px -3px rgba(236, 232, 255, 0.75),
-    inset 34px -8px 50px -12px rgba(139, 120, 250, 0.75);
+.dark .home-tilt-card {
+  --pass-text: #ffffff;
+  --pass-bg: linear-gradient(135deg, #2b2a35, #191822 45%, #5f5880);
+  --pass-rim: #e9e6f7;
+  --pass-arc: #6b58c9;
+  --pass-light: rgba(200, 195, 235, 0.24);
+  --pass-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2), inset 0 1px 1px rgba(255, 255, 255, 0.35), 0 30px 60px rgba(0, 0, 0, 0.5);
 }
-.home-arc-tilted {
-  rotate: 32deg;
-  translate: calc((var(--x) - 0.5) * 44px) calc((var(--y) - 0.5) * 24px);
+html:is(.liquid-glass-light, .liquid-glass-dark, .liquid-glass-system) .home-tilt-card {
+  --pass-text: hsl(var(--card-foreground));
+  --pass-bg: linear-gradient(135deg, hsl(var(--card) / 0.75), hsl(var(--card) / 0.4) 45%, hsl(var(--primary) / 0.35));
+  --pass-rim: #ffffff;
+  --pass-arc: hsl(var(--primary));
+  --pass-light: hsl(var(--primary) / 0.22);
+  --pass-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3), inset 0 1px 1px rgba(255, 255, 255, 0.6), 0 24px 60px rgba(0, 0, 0, 0.2);
+  backdrop-filter: blur(20px) saturate(180%);
 }
-.home-glare {
-  background: radial-gradient(
-    circle 340px at calc(var(--x) * 100%) calc(var(--y) * 100%),
-    rgba(214, 206, 255, 0.3),
-    transparent
-  );
+html:is(.neo-brutalism-light, .neo-brutalism-dark, .neo-brutalism-system) .home-tilt-card {
+  --pass-text: hsl(var(--secondary-foreground));
+  --pass-bg: hsl(var(--secondary));
+  --pass-rim: hsl(var(--primary));
+  --pass-arc: hsl(var(--primary));
+  --pass-light: hsl(var(--card) / 0.5);
+  --pass-shadow: inset 0 0 0 2px hsl(var(--border)), 8px 8px 0 hsl(var(--border));
 }
-@keyframes home-sway {
-  0%, 100% { --x: 0.25; --y: 0.35; }
-  50% { --x: 0.75; --y: 0.65; }
+.home-light {
+  background: radial-gradient(60% 75% at var(--light-x) var(--light-y), var(--pass-light), transparent);
 }
 @media (prefers-reduced-motion: reduce) {
-  .home-tilt { animation: none; transition: none; }
+  .home-tilt { transition: none; }
   .home-tilt-card { transform: none; }
 }

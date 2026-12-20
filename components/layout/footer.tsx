@@ -74,7 +74,7 @@ function FooterContent() {
                 required
                 autoComplete="name"
                 placeholder={f.namePlaceholder}
-                className="mt-3 h-12 w-full border border-foreground/30 bg-transparent px-4 text-[15px] font-normal placeholder:text-muted-foreground focus-visible:border-[#8b7cf6] focus-visible:outline-none"
+                className="mt-3 h-12 w-full border border-foreground/30 bg-transparent px-4 text-[15px] font-normal placeholder:text-muted-foreground focus-visible:border-brand focus-visible:outline-none"
               />
             </label>
             <p className="mb-3 mt-5 text-[15px] font-medium">{f.need}</p>

@@ -6,6 +6,7 @@ import { ArrowLeft, Briefcase, Calendar, MapPin, FolderOpen } from "lucide-react
 import { Skeleton } from "@/components/ui/skeleton"
 import { PortfolioCard } from "@/components/portfolio/portfolio-card"
 import type { Experience, Portfolio } from "@/lib/types"
+import { useTranslation } from "@/hooks/use-translation"
 
 function computePeriodLabel(startDate: string, endDate?: string | null): string {
   if (!startDate) return ""
@@ -36,6 +37,7 @@ async function fetchExperience(id: string): Promise<Experience> {
 }
 
 export function ExperienceDetail({ id }: { id: string }) {
+  const { t } = useTranslation()
   const { data: exp, isLoading, isError } = useQuery<Experience>({
     queryKey: ["experience", id],
     queryFn: () => fetchExperience(id),
@@ -59,9 +61,9 @@ export function ExperienceDetail({ id }: { id: string }) {
   if (isError || !exp) {
     return (
       <div className="w-full py-16 text-center text-muted-foreground">
-        <p>Experience not found.</p>
+        <p>{t.common.public.experienceNotFound}</p>
         <Link href="/experience" className="text-primary text-sm underline mt-2 block">
-          ← Back to experience
+          ← {t.common.public.backToExperience}
         </Link>
       </div>
     )

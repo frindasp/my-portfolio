@@ -5,6 +5,7 @@ import { PortfolioCard } from "./portfolio-card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { FolderOpen } from "lucide-react"
 import type { Portfolio } from "@/lib/types"
+import { useTranslation } from "@/hooks/use-translation"
 
 async function fetchPortfolios(): Promise<Portfolio[]> {
   const res = await fetch("/api/portfolios")
@@ -30,6 +31,7 @@ function PortfolioSkeleton() {
 }
 
 export function PortfolioGrid() {
+  const { t } = useTranslation()
   const { data: portfolios = [], isLoading, isError } = useQuery<Portfolio[]>({
     queryKey: ["portfolios"],
     queryFn: fetchPortfolios,
@@ -50,7 +52,7 @@ export function PortfolioGrid() {
     return (
       <div className="col-span-full text-center py-16 text-muted-foreground">
         <FolderOpen className="w-10 h-10 mx-auto mb-3 opacity-40" />
-        <p className="text-sm">Failed to load portfolio. Please try again.</p>
+        <p className="text-sm">{t.common.public.loadPortfolioError}</p>
       </div>
     )
   }
@@ -59,8 +61,8 @@ export function PortfolioGrid() {
     return (
       <div className="text-center py-24 text-muted-foreground">
         <FolderOpen className="w-14 h-14 mx-auto mb-4 opacity-30" />
-        <p className="font-medium">No projects yet</p>
-        <p className="text-sm mt-1 opacity-70">Check back soon for portfolio updates.</p>
+        <p className="font-medium">{t.common.public.noProjects}</p>
+        <p className="text-sm mt-1 opacity-70">{t.common.public.checkBackSoon}</p>
       </div>
     )
   }

@@ -8,8 +8,10 @@ import { useMessagingStore } from "@/store/use-messaging-store";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { useRouter } from "next/navigation";
 import { getCurrentUser } from "@/app/actions/messaging";
+import { useTranslation } from "@/hooks/use-translation";
 
 export function FloatingLiveChat() {
+  const { t } = useTranslation();
   const { 
     isOpen, 
     toggleOpen, 
@@ -43,7 +45,7 @@ export function FloatingLiveChat() {
       {isRegistered && isOpen && (
          <div className="fixed bottom-24 right-5 z-[80] w-[380px] h-[600px] max-h-[80vh] flex flex-col bg-background border shadow-2xl rounded-2xl overflow-hidden glassmorphism animate-in slide-in-from-bottom-5">
            <div className="flex bg-primary/10 items-center justify-between p-3 border-b">
-              <h3 className="font-bold shrink-0 text-sm">Live Chat</h3>
+              <h3 className="font-bold shrink-0 text-sm">{t.common.messaging.liveChat}</h3>
               <Button variant="ghost" size="icon" onClick={toggleOpen} className="h-6 w-6 rounded-full"><X className="h-4 w-4" /></Button>
            </div>
            <div className="flex-1 relative overflow-hidden">
@@ -55,7 +57,7 @@ export function FloatingLiveChat() {
       {/* For Unregistered / Guest Users */}
       <Dialog open={isGuestDialogOpen} onOpenChange={setGuestDialogOpen}>
         <DialogContent className="sm:max-w-[450px] p-0 overflow-hidden h-[80vh] sm:h-[600px] flex flex-col rounded-3xl">
-           <DialogTitle className="sr-only">Live Chat</DialogTitle>
+           <DialogTitle className="sr-only">{t.common.messaging.liveChat}</DialogTitle>
            <div className="flex-1 relative overflow-hidden">
               <ChatWindow />
            </div>

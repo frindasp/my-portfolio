@@ -87,7 +87,7 @@ export function DesktopAuthLink({ user }: Props) {
 
   return (
     <>
-      <Link href="/login" className="whitespace-nowrap hover:text-[#8b7cf6]">{t.common.nav.login}</Link>
+      <Link href="/login" className="whitespace-nowrap hover:text-brand-text">{t.common.nav.login}</Link>
       <Link href="/portfolio" className="whitespace-nowrap rounded-full bg-foreground/10 px-5 py-2.5 transition hover:bg-foreground/20">
         {t.common.nav.viewPortfolio}
       </Link>

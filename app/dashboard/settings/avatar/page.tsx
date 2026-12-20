@@ -100,7 +100,7 @@ export default function AvatarSettingsPage() {
   }
 
   return (
-    <div className="space-y-8 max-w-4xl animate-in fade-in duration-500">
+    <div className="space-y-8 animate-in fade-in duration-500">
       <div>
         <h1 className="text-3xl font-black italic uppercase tracking-tight flex items-center gap-3">
           <ImageIcon className="h-8 w-8 text-primary" />

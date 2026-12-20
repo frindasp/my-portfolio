@@ -3,6 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { AboutSection } from "./about-section";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useTranslation } from "@/hooks/use-translation";
 
 interface AboutData {
   about: {
@@ -23,6 +24,7 @@ async function fetchAboutData(): Promise<AboutData> {
 }
 
 export function AboutContent() {
+  const { t } = useTranslation();
   const { data, isLoading, isError } = useQuery<AboutData>({
     queryKey: ["about"],
     queryFn: fetchAboutData,
@@ -49,7 +51,7 @@ export function AboutContent() {
   if (isError) {
     return (
       <div className="w-full py-16 text-center text-muted-foreground">
-        <p className="text-sm">Failed to load content. Please try again.</p>
+        <p className="text-sm">{t.common.public.loadAboutError}</p>
       </div>
     );
   }

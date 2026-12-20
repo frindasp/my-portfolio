@@ -78,4 +78,19 @@ export const common = {
     verify: "Verify",
     backToLogin: "Back to Login",
   },
+  public: {
+    backToPortfolio: "Back to portfolio",
+    backToExperience: "Back to experience",
+    noProjects: "No projects yet",
+    checkBackSoon: "Check back soon for portfolio updates.",
+    loadPortfolioError: "Failed to load portfolio. Please try again.",
+    loadAboutError: "Failed to load content. Please try again.",
+    loadExperienceError: "Failed to load experiences. Please try again.",
+    projectNotFound: "Project not found.",
+    experienceNotFound: "Experience not found.",
+    present: "Present",
+  },
+  messaging: {
+    liveChat: "Live Chat",
+  },
 };

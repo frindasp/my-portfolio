@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query"
 import { ExperienceSection } from "./experience-section"
 import { Skeleton } from "@/components/ui/skeleton"
 import type { AboutData } from "@/lib/types"
+import { useTranslation } from "@/hooks/use-translation"
 
 async function fetchAboutData(): Promise<AboutData> {
   const res = await fetch("/api/about")
@@ -12,6 +13,7 @@ async function fetchAboutData(): Promise<AboutData> {
 }
 
 export function ExperienceContent() {
+  const { t } = useTranslation()
   const { data, isLoading, isError } = useQuery<AboutData>({
     queryKey: ["about"],
     queryFn: fetchAboutData,
@@ -46,7 +48,7 @@ export function ExperienceContent() {
   if (isError) {
     return (
       <div className="w-full py-16 text-center text-muted-foreground">
-        <p className="text-sm">Failed to load experiences. Please try again.</p>
+        <p className="text-sm">{t.common.public.loadExperienceError}</p>
       </div>
     )
   }

@@ -273,11 +273,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         {/* Page Content */}
         <section className="min-h-0 flex-1 p-3 sm:p-4 md:p-6 flex flex-col overflow-hidden">
           {pathname === "/dashboard/chat" || (pathname?.startsWith("/dashboard/settings") ?? false) ? (
-            <div className="max-w-6xl w-full mx-auto h-full min-h-0 flex flex-col overflow-hidden">
+            <div className="w-full h-full min-h-0 flex flex-col overflow-hidden">
               {children}
             </div>
           ) : (
-            <div className="max-w-6xl w-full mx-auto flex-1 min-h-0 overflow-y-auto rounded-3xl border bg-card p-4 sm:p-6 md:p-8 shadow-sm">
+            <div className="w-full flex-1 min-h-0 overflow-y-auto rounded-3xl border bg-card p-4 sm:p-6 md:p-8 shadow-sm">
               {children}
             </div>
           )}

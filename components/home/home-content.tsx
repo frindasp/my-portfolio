@@ -10,11 +10,11 @@ import { FloorPlan, RoomScene } from "./room-scene";
 
 const wrap = "mx-auto w-full max-w-[1376px] px-6";
 const primaryBtn =
-  "inline-flex items-center justify-center rounded-full bg-gradient-to-b from-[#9184fa] to-[#6f5ee6] font-medium text-white shadow-[0_6px_28px_rgba(111,94,230,.45)] transition hover:brightness-110";
+  "inline-flex items-center justify-center rounded-full bg-brand bg-[linear-gradient(rgba(255,255,255,.2),transparent)] font-medium text-brand-foreground shadow-[0_6px_28px_hsl(var(--brand)/.45)] transition hover:brightness-110";
 const ghostBtn =
   "inline-flex items-center justify-center gap-2 rounded-full bg-foreground/10 font-medium transition hover:bg-foreground/20";
-const accent = "text-[#6a55e0] dark:text-[#a99dff]";
-const textLink = "inline-flex items-center gap-1.5 font-medium transition hover:text-[#8b7cf6]";
+const accent = "text-brand-text";
+const textLink = "inline-flex items-center gap-1.5 font-medium transition hover:text-brand-text";
 const h2 = "text-[32px] font-medium leading-[1.2] tracking-tight md:text-[44px]";
 const muted = "text-muted-foreground";
 
@@ -90,7 +90,7 @@ export function HomeContent() {
         </div>
       </section>
 
-      <section className="bg-[radial-gradient(45%_55%_at_35%_105%,rgba(244,190,225,.8),transparent),radial-gradient(45%_60%_at_72%_105%,rgba(150,175,255,.8),transparent),radial-gradient(60%_95%_at_50%_105%,#c9bbff,transparent)] bg-no-repeat px-6 dark:bg-[radial-gradient(45%_55%_at_35%_105%,rgba(190,140,200,.65),transparent),radial-gradient(45%_60%_at_72%_105%,rgba(70,90,190,.75),transparent),radial-gradient(60%_95%_at_50%_105%,#4a27a8,transparent)] pb-32 pt-24 text-center">
+      <section className="bg-[radial-gradient(45%_55%_at_35%_105%,hsl(var(--glow-warm)/.65),transparent),radial-gradient(45%_60%_at_72%_105%,hsl(var(--glow-cool)/.7),transparent),radial-gradient(60%_95%_at_50%_105%,hsl(var(--brand)/.55),transparent)] bg-no-repeat px-6 pb-32 pt-24 text-center">
         <Monogram className="h-[84px] w-[84px] rotate-[20deg] rounded-[20px] text-[44px] shadow-[0_0_60px_rgba(110,90,255,.7)]" />
         <h2 className="mt-8 text-[44px] font-medium leading-[1.14] tracking-tight md:text-[72px]">
           Pick your<br />starting point.
@@ -129,7 +129,7 @@ function Hero({
   ];
 
   return (
-    <section className="bg-[radial-gradient(65%_420px_at_50%_0,#e6e1ff,transparent)] pb-24 pt-28 dark:bg-[radial-gradient(65%_420px_at_50%_0,#211d3d,transparent)]">
+    <section className="bg-[radial-gradient(65%_420px_at_50%_0,hsl(var(--brand)/.2),transparent)] pb-24 pt-28">
       <div className={cn(wrap, "text-center")}>
         <p className="flex flex-wrap items-center justify-center gap-2 text-sm text-foreground/80">
           <Sparkle className="h-3 w-3 fill-current" />
@@ -152,7 +152,7 @@ function Hero({
       </div>
 
       <div className={cn(wrap, "mt-16")}>
-        <div className="relative aspect-video overflow-hidden rounded-2xl shadow-[0_0_120px_rgba(80,65,190,.28)]">
+        <div className="relative aspect-video overflow-hidden rounded-2xl shadow-[0_0_120px_hsl(var(--brand)/.28)]">
           <div className="absolute inset-0 motion-safe:animate-[home-drift_18s_ease-in-out_infinite_alternate]">
             <Cover portfolio={cover} index={0} />
           </div>
@@ -215,8 +215,8 @@ function Workflow({ portfolios }: { portfolios: Portfolio[] }) {
               aria-pressed={tab === i}
               onClick={() => setTab(i)}
               className={cn(
-                "whitespace-nowrap border-b-2 pb-3 transition-colors",
-                tab === i ? "border-[#8b7cf6]" : "border-transparent text-muted-foreground hover:text-foreground",
+                "whitespace-nowrap pb-3 transition-colors",
+                tab === i ? "shadow-[inset_0_-2px_hsl(var(--brand))]" : "text-muted-foreground hover:text-foreground",
               )}>
               {label}
             </button>
@@ -225,7 +225,7 @@ function Workflow({ portfolios }: { portfolios: Portfolio[] }) {
       </div>
 
       <div className="mt-7 grid gap-4 md:grid-cols-2">
-        <article className={cn(card(1), "grid gap-8 bg-card bg-[radial-gradient(80%_120%_at_85%_0,#ded7ff,transparent_75%)] dark:bg-[radial-gradient(80%_120%_at_85%_0,#2b2750,transparent_75%)] p-7 md:col-span-2 lg:grid-cols-2")}>
+        <article className={cn(card(1), "grid gap-8 bg-card bg-[radial-gradient(80%_120%_at_85%_0,hsl(var(--brand)/.25),transparent_75%)] p-7 md:col-span-2 lg:grid-cols-2")}>
           <div className="flex flex-col items-start justify-center">
             <p className={cn(accent, "text-sm")}>Space planning · Interior design</p>
             <h3 className="mt-2 text-[28px] font-medium">Concept Design</h3>
@@ -270,7 +270,7 @@ function Workflow({ portfolios }: { portfolios: Portfolio[] }) {
           text="Measured plans and construction drawings a contractor can build from."
           href="/experience"
           cta="View experience">
-          <FloorPlan className="absolute inset-0 h-full w-full p-5 text-[#8b7cf6]" />
+          <FloorPlan className="absolute inset-0 h-full w-full p-5 text-brand-text" />
         </SmallCard>
 
         <article className={cn(card(3), "flex flex-wrap items-center gap-x-5 gap-y-3 bg-card px-7 py-6 md:col-span-2")}>
@@ -325,21 +325,20 @@ function Profile({ location }: { location: string }) {
   return (
     <section className={cn(wrap, "grid items-center gap-14 py-24 lg:grid-cols-2 lg:gap-[90px]")}>
       <TiltCard>
-        <div className="home-tilt-card relative flex min-h-[393px] flex-col overflow-hidden rounded-3xl bg-gradient-to-br from-[#3f3d4b] via-[#1d1b28] to-[#6a6288] p-8 text-white md:p-11">
-          <span aria-hidden="true" className="home-arc -top-[30%] left-[58%] h-[160%] w-[90%]" />
-          <span aria-hidden="true" className="home-arc home-arc-tilted -top-[25%] left-[68%] h-[150%] w-[60%]" />
-          <span aria-hidden="true" className="home-glare absolute inset-0" />
+        <div className="home-tilt-card relative flex min-h-[393px] flex-col overflow-hidden rounded-3xl p-8 md:p-11">
+          <CardArcs />
+          <span aria-hidden="true" className="home-light absolute inset-0" />
           <div className="relative flex items-center justify-between text-sm">
             <span className="flex items-center gap-2.5 text-base font-medium"><Monogram className="h-6 w-6 rounded-full text-xs" /> Taufania</span>
-            <span className="text-white/80">Open to new projects</span>
+            <span className="opacity-85">Open to new projects</span>
           </div>
           <div className="relative my-auto py-8">
             <h3 className="text-[32px] font-medium leading-tight">Taufania Frinda</h3>
-            <p className="mt-2 max-w-[340px] leading-relaxed text-white/75">
+            <p className="mt-2 max-w-[340px] leading-relaxed opacity-80">
               Architecture graduate working as an Interior Designer. {location}.
             </p>
           </div>
-          <ul className="relative flex flex-wrap justify-between gap-3 border-t border-white/15 pt-6 text-sm text-white/85">
+          <ul className="relative flex flex-wrap justify-between gap-3 border-t border-[color-mix(in_srgb,currentColor_22%,transparent)] pt-6 text-sm">
             <li>Concept</li><li>3D Modeling</li><li>Drawings</li><li>Supervision</li>
           </ul>
         </div>
@@ -368,16 +367,47 @@ function Profile({ location }: { location: string }) {
   );
 }
 
-/** Tilts its child toward the pointer; the light reads the same --x/--y (0 to 1) in globals.css. */
+/** Two glowing discs; only their rims show. Colors come from the card's --pass-* variables. */
+function CardArcs() {
+  return (
+    <svg viewBox="0 0 603 375" preserveAspectRatio="xMaxYMax slice" aria-hidden="true" className="absolute inset-0 h-full w-full">
+      <defs>
+        <radialGradient id="pass-rim">
+          <stop offset=".62" stopColor="var(--pass-arc)" stopOpacity=".08" />
+          <stop offset=".86" stopColor="var(--pass-arc)" stopOpacity=".5" />
+          <stop offset=".945" stopColor="var(--pass-rim)" stopOpacity=".35" />
+          <stop offset=".985" stopColor="var(--pass-rim)" stopOpacity=".8" />
+          <stop offset="1" stopColor="var(--pass-rim)" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id="pass-fade" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#fff" stopOpacity=".35" />
+          <stop offset=".75" stopColor="#fff" />
+          <stop offset="1" stopColor="#fff" stopOpacity=".6" />
+        </linearGradient>
+        <mask id="pass-mask"><rect width="603" height="375" fill="url(#pass-fade)" /></mask>
+      </defs>
+      <g mask="url(#pass-mask)" fill="url(#pass-rim)">
+        <ellipse cx="545" cy="154" rx="190" ry="232" />
+        <circle cx="737" cy="305" r="345" />
+      </g>
+    </svg>
+  );
+}
+
+/** Tilts its child toward the pointer and moves the light with it; see .home-tilt in globals.css. */
 function TiltCard({ children }: { children: ReactNode }) {
   const follow = (event: PointerEvent<HTMLDivElement>) => {
+    const { style } = event.currentTarget;
     const box = event.currentTarget.getBoundingClientRect();
-    event.currentTarget.style.setProperty("--x", String((event.clientX - box.left) / box.width));
-    event.currentTarget.style.setProperty("--y", String((event.clientY - box.top) / box.height));
+    const x = (event.clientX - box.left) / box.width;
+    const y = (event.clientY - box.top) / box.height;
+    style.setProperty("--x", String(x));
+    style.setProperty("--y", String(y));
+    style.setProperty("--light-x", `${x * 100}%`);
+    style.setProperty("--light-y", `${y * 100}%`);
   };
   const reset = (event: PointerEvent<HTMLDivElement>) => {
-    event.currentTarget.style.removeProperty("--x");
-    event.currentTarget.style.removeProperty("--y");
+    for (const name of ["--x", "--y", "--light-x", "--light-y"]) event.currentTarget.style.removeProperty(name);
   };
 
   return (
@@ -412,7 +442,7 @@ function Process({ email, cover }: { email: string; cover?: Portfolio }) {
           <div className="h-full [mask-image:radial-gradient(closest-side,#000_60%,transparent)]"><RoomScene variant={2} /></div>
           {tags.map(([initial, label, position]) => (
             <span key={label} className={cn("absolute flex items-center gap-2", position)}>
-              <span className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-white bg-[#6f5ee6] text-sm font-medium text-white">{initial}</span>
+              <span className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-white bg-brand text-sm font-medium text-brand-foreground">{initial}</span>
               <span className="whitespace-nowrap rounded-lg bg-[#2a2a30]/90 px-3 py-1.5 text-[15px] text-white">{label}</span>
             </span>
           ))}
@@ -422,7 +452,7 @@ function Process({ email, cover }: { email: string; cover?: Portfolio }) {
           <p className="border-b border-foreground/20 px-4 py-3 text-sm text-foreground/80">Materials</p>
           <div className="grid grid-cols-4 gap-4 p-4 [mask-image:linear-gradient(#000_55%,transparent)]">
             {swatches.map((color, i) => (
-              <i key={color} className={cn("h-[68px] rounded-lg bg-gradient-to-br from-white/25 to-black/30", i === 2 && "outline outline-2 outline-offset-4 outline-[#8b7cf6]")} style={{ backgroundColor: color }} />
+              <i key={color} className={cn("h-[68px] rounded-lg bg-gradient-to-br from-white/25 to-black/30", i === 2 && "outline outline-2 outline-offset-4 outline-brand")} style={{ backgroundColor: color }} />
             ))}
           </div>
           <Cursor label="A" className="left-[68%] top-[38%]" />
@@ -435,7 +465,7 @@ function Process({ email, cover }: { email: string; cover?: Portfolio }) {
             <p className="bg-white/5 px-5 py-2.5 text-sm text-white/80">Options</p>
             {["Material", "Lighting"].map((option) => (
               <p key={option} className="flex items-center gap-3 px-5 py-2.5">
-                <span className="flex h-[18px] w-[18px] items-center justify-center rounded bg-[#8b7cf6]"><Check className="h-3 w-3" /></span>{option}
+                <span className="flex h-[18px] w-[18px] items-center justify-center rounded bg-brand text-brand-foreground"><Check className="h-3 w-3" /></span>{option}
               </p>
             ))}
           </div>
@@ -449,7 +479,7 @@ function Cursor({ label, className }: { label: string; className: string }) {
   return (
     <span className={cn("absolute", className)}>
       <MousePointer2 className="h-5 w-5 fill-white" />
-      <span className="-mt-1 ml-3 flex h-9 w-9 items-center justify-center rounded-full bg-[#6f5ee6] font-medium text-white">{label}</span>
+      <span className="-mt-1 ml-3 flex h-9 w-9 items-center justify-center rounded-full bg-brand font-medium text-brand-foreground">{label}</span>
     </span>
   );
 }
@@ -501,7 +531,7 @@ function Projects({ portfolios, isLoading, isError }: { portfolios: Portfolio[];
               <Link
                 key={portfolio.id}
                 href={`/portfolio/${portfolio.id}`}
-                className="group relative aspect-[10/7] w-[var(--card)] shrink-0 snap-center overflow-hidden rounded-2xl text-white focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#a99dff]">
+                className="group relative aspect-[10/7] w-[var(--card)] shrink-0 snap-center overflow-hidden rounded-2xl text-white focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand">
                 <div className="h-full transition-transform duration-700 group-hover:scale-105"><Cover portfolio={portfolio} index={i} /></div>
                 <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-transparent to-black/85" />
                 <h3 className="absolute inset-x-5 top-5 text-xl font-semibold md:inset-x-6 md:text-[30px]">{portfolio.title}</h3>

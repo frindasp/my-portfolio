@@ -7,6 +7,7 @@ import { ArrowLeft, Briefcase, MapPin, Calendar, Tag, ExternalLink } from "lucid
 import { Skeleton } from "@/components/ui/skeleton"
 import type { Portfolio } from "@/lib/types"
 import { useState, useEffect } from "react"
+import { useTranslation } from "@/hooks/use-translation"
 
 function computePeriodLabel(startDate?: string, endDate?: string | null): string {
   if (!startDate) return ""
@@ -37,6 +38,7 @@ async function fetchPortfolio(id: string): Promise<Portfolio> {
 }
 
 export function PortfolioDetail({ id }: { id: string }) {
+  const { t } = useTranslation()
   const { data: portfolio, isLoading, isError } = useQuery<Portfolio>({
     queryKey: ["portfolio", id],
     queryFn: () => fetchPortfolio(id),
@@ -58,7 +60,7 @@ export function PortfolioDetail({ id }: { id: string }) {
 
   if (isLoading) {
     return (
-      <div className="max-w-4xl mx-auto py-8 space-y-6">
+      <div className="py-8 space-y-6">
         <Skeleton className="h-8 w-32" />
         <Skeleton className="aspect-video w-full rounded-xl" />
         <Skeleton className="h-8 w-2/3" />
@@ -70,17 +72,17 @@ export function PortfolioDetail({ id }: { id: string }) {
 
   if (isError || !portfolio) {
     return (
-      <div className="max-w-4xl mx-auto py-16 text-center text-muted-foreground">
-        <p>Project not found.</p>
+      <div className="py-16 text-center text-muted-foreground">
+        <p>{t.common.public.projectNotFound}</p>
         <Link href="/portfolio" className="text-primary text-sm underline mt-2 block">
-          ← Back to portfolio
+          ← {t.common.public.backToPortfolio}
         </Link>
       </div>
     )
   }
 
   return (
-    <article className="max-w-4xl mx-auto py-8 space-y-8">
+    <article className="py-8 space-y-8">
       {/* Back nav */}
       <Link
         href="/portfolio"

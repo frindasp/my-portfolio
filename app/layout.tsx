@@ -55,7 +55,7 @@ export default function RootLayout({
           ]}>
           <QueryProvider>
             <HeaderIndex />
-            <main className="container mx-auto flex-1 px-4 py-6 lg:px-24 has-[[data-full-bleed]]:max-w-none has-[[data-full-bleed]]:p-0">
+            <main className="mx-auto w-full max-w-[1376px] flex-1 px-6 py-6 has-[[data-full-bleed]]:max-w-none has-[[data-full-bleed]]:p-0">
               {children}
             </main>
             <Footer />
