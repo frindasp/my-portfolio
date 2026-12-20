@@ -129,7 +129,7 @@ function Hero({
   ];
 
   return (
-    <section className="bg-[radial-gradient(65%_420px_at_50%_0,hsl(var(--brand)/.2),transparent)] pb-24 pt-28">
+    <section className="pb-24 pt-28">
       <div className={cn(wrap, "text-center")}>
         <p className="flex flex-wrap items-center justify-center gap-2 text-sm text-foreground/80">
           <Sparkle className="h-3 w-3 fill-current" />

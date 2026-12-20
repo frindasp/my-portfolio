@@ -55,6 +55,7 @@ export default function RootLayout({
           ]}>
           <QueryProvider>
             <HeaderIndex />
+            <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-[73px] -z-10 h-[420px] bg-[radial-gradient(65%_420px_at_50%_0,hsl(var(--brand)/.2),transparent)]" />
             <main className="mx-auto w-full max-w-[1376px] flex-1 px-6 py-6 has-[[data-full-bleed]]:max-w-none has-[[data-full-bleed]]:p-0">
               {children}
             </main>
