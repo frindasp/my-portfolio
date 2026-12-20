@@ -16,7 +16,7 @@ async function fetchPortfolios(): Promise<Portfolio[]> {
 function PortfolioSkeleton() {
   return (
     <div className="rounded-xl border border-border overflow-hidden">
-      <Skeleton className="aspect-[4/3] w-full" />
+      <Skeleton className="aspect-video w-full" />
       <div className="p-4 space-y-2">
         <Skeleton className="h-5 w-3/4" />
         <Skeleton className="h-4 w-full" />

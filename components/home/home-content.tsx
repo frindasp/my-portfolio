@@ -7,6 +7,7 @@ import { ArrowRight, Check, ChevronLeft, ChevronRight, MousePointer2, Sparkle } 
 import type { AboutData, Portfolio } from "@/lib/types";
 import { cn, getJson, shortName } from "@/lib/utils";
 import { FloorPlan, RoomScene } from "./room-scene";
+import { FitImage } from "@/components/portfolio/fit-image";
 
 const wrap = "mx-auto w-full max-w-[1376px] px-6";
 const primaryBtn =
@@ -27,9 +28,10 @@ const swatches = [
   "#3d3f45", "#a9b3ad", "#7d4434", "#cbb994", "#68737d", "#efe9df",
 ];
 
-function Cover({ portfolio, index }: { portfolio?: Portfolio; index: number }) {
+function Cover({ portfolio, index, fit }: { portfolio?: Portfolio; index: number; fit?: boolean }) {
   const url = portfolio?.images.find((img) => img.isLogo)?.url ?? portfolio?.images[0]?.url;
   if (!url) return <RoomScene variant={index} />;
+  if (fit) return <FitImage src={url} alt="" />;
   return <img src={url} alt="" className="h-full w-full object-cover" />;
 }
 
@@ -154,7 +156,7 @@ function Hero({
       <div className={cn(wrap, "mt-16")}>
         <div className="relative aspect-video overflow-hidden rounded-2xl shadow-[0_0_120px_hsl(var(--brand)/.28)]">
           <div className="absolute inset-0 motion-safe:animate-[home-drift_18s_ease-in-out_infinite_alternate]">
-            <Cover portfolio={cover} index={0} />
+            <Cover portfolio={cover} index={0} fit />
           </div>
           <div className="absolute inset-0 bg-gradient-to-b from-white via-white/40 to-transparent motion-safe:animate-[home-reveal_3s_ease-out_.4s_forwards] motion-reduce:hidden" />
         </div>
@@ -532,7 +534,7 @@ function Projects({ portfolios, isLoading, isError }: { portfolios: Portfolio[];
                 key={portfolio.id}
                 href={`/portfolio/${portfolio.id}`}
                 className="group relative aspect-[10/7] w-[var(--card)] shrink-0 snap-center overflow-hidden rounded-2xl text-white focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand">
-                <div className="h-full transition-transform duration-700 group-hover:scale-105"><Cover portfolio={portfolio} index={i} /></div>
+                <div className="h-full transition-transform duration-700 group-hover:scale-105"><Cover portfolio={portfolio} index={i} fit /></div>
                 <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-transparent to-black/85" />
                 <h3 className="absolute inset-x-5 top-5 text-xl font-semibold md:inset-x-6 md:text-[30px]">{portfolio.title}</h3>
                 <p className="absolute inset-x-5 bottom-5 line-clamp-3 text-sm leading-relaxed md:inset-x-10 md:bottom-9 md:text-lg">{portfolio.description}</p>

@@ -4,6 +4,7 @@ import Link from "next/link"
 import { ArrowUpRight, Tag, Briefcase } from "lucide-react"
 import type { Portfolio } from "@/lib/types"
 import { cn } from "@/lib/utils"
+import { FitImage } from "./fit-image"
 import { useTranslation } from "@/hooks/use-translation"
 
 interface PortfolioCardProps {
@@ -31,14 +32,11 @@ export function PortfolioCard({ portfolio, priority }: PortfolioCardProps) {
       </Link>
 
       {/* Cover image */}
-      <div className="relative overflow-hidden bg-muted aspect-[4/3]">
+      <div className="relative overflow-hidden bg-muted aspect-video">
         {coverImage ? (
-          <img
-            src={coverImage}
-            alt={portfolio.title}
-            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-            loading={priority ? "eager" : "lazy"}
-          />
+          <div className="h-full transition-transform duration-500 group-hover:scale-105">
+            <FitImage src={coverImage} alt={portfolio.title} loading={priority ? "eager" : "lazy"} />
+          </div>
         ) : (
           <div className="w-full h-full flex items-center justify-center">
             <Briefcase className="w-12 h-12 text-muted-foreground/30" />
