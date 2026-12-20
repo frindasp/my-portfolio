@@ -95,4 +95,11 @@ export const common = {
   messaging: {
     liveChat: "Live Chat",
   },
+  algolia: {
+    syncBtn: "Sync Search Index",
+    syncing: "Syncing to Algolia...",
+    syncSuccess: "Successfully synced {count} records to Algolia",
+    syncFailed: "Sync failed",
+    syncUnexpected: "An unexpected error occurred during sync",
+  },
 };

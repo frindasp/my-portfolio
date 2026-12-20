@@ -95,4 +95,11 @@ export const common = {
   messaging: {
     liveChat: "Chat Langsung",
   },
+  algolia: {
+    syncBtn: "Sync Indeks Pencarian",
+    syncing: "Menyinkronkan ke Algolia...",
+    syncSuccess: "Berhasil sync {count} record ke Algolia",
+    syncFailed: "Sync gagal",
+    syncUnexpected: "Terjadi kesalahan tidak terduga saat sync",
+  },
 };

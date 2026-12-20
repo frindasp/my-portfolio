@@ -21,8 +21,11 @@ import {
   fetchTOTPList,
   toggleTOTPAction,
 } from "@/app/actions/totp";
+import { useTranslation } from "@/hooks/use-translation";
 
 export function SecuritySettings({ user: initialUser }: { user: any }) {
+  const { t } = useTranslation();
+  const s = t.settings.security;
   const [passkeys, setPasskeys] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [registering, setRegistering] = useState(false);
@@ -91,10 +94,10 @@ export function SecuritySettings({ user: initialUser }: { user: any }) {
       if (!optionsResult.success) { toast.error(optionsResult.error); return; }
       const attRes = await startRegistration({ optionsJSON: optionsResult.options as any });
       const verificationResult = await verifyRegistrationAction(attRes);
-      if (verificationResult.success) { toast.success("Passkey registered!"); loadPasskeys(); }
+      if (verificationResult.success) { toast.success(s.toasts.passkeyRegistered); loadPasskeys(); }
       else toast.error(verificationResult.error);
     } catch (error: any) {
-      toast.error(error.message || "Failed to register passkey.");
+      toast.error(error.message || s.toasts.passkeyRegisterFailed);
     } finally { setRegistering(false); }
   };
 
@@ -111,7 +114,7 @@ export function SecuritySettings({ user: initialUser }: { user: any }) {
       setTotpQR(result.qrCodeDataUrl!);
       setTotpSecret(result.secret!);
     } else {
-      toast.error(result.error || "Failed to generate TOTP setup");
+      toast.error(result.error || s.toasts.totpSetupFailed);
       setTotpSetupMode(false);
     }
   };
@@ -121,21 +124,21 @@ export function SecuritySettings({ user: initialUser }: { user: any }) {
     setTotpVerifying(true);
     const result = await verifyAndEnableTOTP(totpSetupId, totpCode);
     if (result.success) {
-      toast.success("Authenticator app added!");
+      toast.success(s.toasts.totpAdded);
       setTotpSetupMode(false);
       setTotpQR(""); setTotpSecret(""); setTotpCode(""); setTotpName(""); setTotpSetupId("");
       loadTOTPList();
     } else {
-      toast.error(result.error || "Invalid code");
+      toast.error(result.error || s.toasts.invalidCode);
     }
     setTotpVerifying(false);
   };
 
   const handleDeleteTOTP = async (id: string) => {
-    if (!confirm("Remove this authenticator app?")) return;
+    if (!confirm(s.confirmRemoveTotp)) return;
     const result = await deleteTOTP(id);
-    if (result.success) { toast.success("Authenticator removed."); loadTOTPList(); }
-    else toast.error("Failed to remove authenticator.");
+    if (result.success) { toast.success(s.toasts.totpRemoved); loadTOTPList(); }
+    else toast.error(s.toasts.totpRemoveFailed);
   };
 
   const cancelTotpSetup = async () => {
@@ -146,9 +149,9 @@ export function SecuritySettings({ user: initialUser }: { user: any }) {
   };
 
   const handleDeletePasskey = async (id: string) => {
-    if (!confirm("Delete this passkey?")) return;
+    if (!confirm(s.confirmDeletePasskey)) return;
     const result = await deletePasskeyAction(id);
-    if (result.success) { toast.success("Passkey deleted."); loadPasskeys(); }
+    if (result.success) { toast.success(s.toasts.passkeyDeleted); loadPasskeys(); }
     else toast.error(result.error);
   };
 
@@ -157,7 +160,7 @@ export function SecuritySettings({ user: initialUser }: { user: any }) {
     setPasskeys(prev => prev.map(p => p.id === id ? { ...p, enabled } : p));
     const result = await togglePasskeyAction(id, enabled);
     if (!result.success) {
-      toast.error(result.error || "Failed to toggle passkey");
+      toast.error(result.error || s.toasts.togglePasskeyFailed);
       loadPasskeys();
     }
   };
@@ -167,7 +170,7 @@ export function SecuritySettings({ user: initialUser }: { user: any }) {
     setTotpList(prev => prev.map(t => t.id === id ? { ...t, enabled } : t));
     const result = await toggleTOTPAction(id, enabled);
     if (!result.success) {
-      toast.error(result.error || "Failed to toggle authenticator");
+      toast.error(result.error || s.toasts.toggleTotpFailed);
       loadTOTPList();
     }
   };
@@ -176,7 +179,7 @@ export function SecuritySettings({ user: initialUser }: { user: any }) {
     setUpdating2FA(true);
     const newVal = !twoFactorEnabled;
     const result = await toggleTwoFactorAction(newVal);
-    if (result.success) { setTwoFactorEnabled(newVal); toast.success(`2FA ${newVal ? "enabled" : "disabled"}.`); }
+    if (result.success) { setTwoFactorEnabled(newVal); toast.success(s.toasts.twoFactorUpdated.replace("{status}", newVal ? s.toasts.enabled : s.toasts.disabled)); }
     else toast.error(result.error);
     setUpdating2FA(false);
   };
@@ -184,7 +187,7 @@ export function SecuritySettings({ user: initialUser }: { user: any }) {
   const handleCopySecret = () => {
     navigator.clipboard.writeText(totpSecret);
     setSecretCopied(true);
-    toast.success("Secret copied!");
+    toast.success(s.toasts.secretCopied);
     setTimeout(() => setSecretCopied(false), 2000);
   };
 
@@ -204,7 +207,7 @@ export function SecuritySettings({ user: initialUser }: { user: any }) {
             <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
                <Shield className="h-6 w-6 text-primary" />
             </div>
-            <h3 className="text-xl sm:text-2xl font-black italic tracking-tight leading-tight">Security & Passkeys</h3>
+            <h3 className="text-xl sm:text-2xl font-black italic tracking-tight leading-tight">{s.title}</h3>
           </div>
 
           {/* Dropdown */}
@@ -212,7 +215,7 @@ export function SecuritySettings({ user: initialUser }: { user: any }) {
             <Button onClick={() => setDropdownOpen(!dropdownOpen)} disabled={registering}
               className="rounded-2xl font-bold bg-primary hover:bg-primary/90">
               {registering ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Plus className="h-4 w-4 mr-2" />}
-              Add Method
+              {s.addMethod}
               <ChevronDown className={`h-4 w-4 ml-1 transition-transform ${dropdownOpen ? "rotate-180" : ""}`} />
             </Button>
 
@@ -224,8 +227,8 @@ export function SecuritySettings({ user: initialUser }: { user: any }) {
                     <Fingerprint className="h-5 w-5 text-primary" />
                   </div>
                   <div>
-                    <p className="font-bold text-sm">Passkey</p>
-                    <p className="text-[10px] text-muted-foreground">Fingerprint, Face ID, Security Key</p>
+                    <p className="font-bold text-sm">{s.passkey}</p>
+                    <p className="text-[10px] text-muted-foreground">{s.passkeyDesc}</p>
                   </div>
                 </button>
                 <div className="h-px bg-border" />
@@ -235,20 +238,20 @@ export function SecuritySettings({ user: initialUser }: { user: any }) {
                       <Smartphone className="h-5 w-5 text-emerald-600" />
                     </div>
                     <div>
-                      <p className="font-bold text-sm">Authenticator App</p>
-                      <p className="text-[10px] text-muted-foreground">Google Auth, Microsoft Auth, Authy</p>
+                      <p className="font-bold text-sm">{s.authenticatorApp}</p>
+                      <p className="text-[10px] text-muted-foreground">{s.authenticatorAppDesc}</p>
                     </div>
                   </div>
                   <Input
                     type="text"
-                    placeholder="Label (e.g. Google Auth)"
+                    placeholder={s.labelPlaceholder}
                     value={totpName}
                     onChange={(e) => setTotpName(e.target.value)}
                     className="rounded-xl h-9 text-xs bg-muted/30 border-muted"
                   />
                   <Button onClick={handleSetupTOTP} size="sm"
                     className="w-full rounded-xl font-bold bg-emerald-600 hover:bg-emerald-700 text-xs h-9">
-                    <Plus className="h-3 w-3 mr-1" /> Setup Authenticator
+                    <Plus className="h-3 w-3 mr-1" /> {s.setupAuthenticator}
                   </Button>
                 </div>
               </div>
@@ -261,12 +264,12 @@ export function SecuritySettings({ user: initialUser }: { user: any }) {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between p-5 sm:p-6 rounded-2xl bg-primary/5 border border-primary/10 gap-4">
             <div className="space-y-1.5 flex-1">
               <div className="flex flex-wrap items-center gap-2">
-                <h4 className="font-bold text-sm sm:text-base">Two-Factor Authentication (2FA)</h4>
+                <h4 className="font-bold text-sm sm:text-base">{s.twoFactorTitle}</h4>
                 <span className={`text-[9px] font-black uppercase px-2 py-0.5 rounded-full ${twoFactorEnabled ? 'bg-emerald-500/20 text-emerald-600' : 'bg-amber-500/20 text-amber-600'}`}>
-                  {twoFactorEnabled ? 'Active' : 'Inactive'}
+                  {twoFactorEnabled ? s.active : s.inactive}
                 </span>
               </div>
-              <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed pr-8">Require a Passkey check when logging in or resetting password.</p>
+              <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed pr-8">{s.twoFactorDesc}</p>
             </div>
             <div className="flex items-center justify-end sm:justify-center">
                <button onClick={handleToggle2FA} disabled={updating2FA}
@@ -280,18 +283,18 @@ export function SecuritySettings({ user: initialUser }: { user: any }) {
           {!twoFactorEnabled && (
             <div className="p-5 rounded-2xl bg-emerald-500/5 border border-emerald-500/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="space-y-1">
-                <h4 className="text-xs font-bold uppercase tracking-widest text-emerald-700">MFA Reminder Status</h4>
+                <h4 className="text-xs font-bold uppercase tracking-widest text-emerald-700">{s.mfaReminderTitle}</h4>
                 <p className="text-[10px] text-emerald-800/70 font-medium">
                   {isDismissedToday
-                    ? `You've opted to skip MFA prompts for today. Next reminder in ${hoursLeft}h ${minutesLeft}m ${secondsLeft}s.`
+                    ? s.mfaSkippedToday.replace("{h}", String(hoursLeft)).replace("{m}", String(minutesLeft)).replace("{s}", String(secondsLeft))
                     : initialUser?.mfaDismissedAt
-                      ? `Last skipped on ${mfaDismissedDate?.toLocaleDateString()} at ${mfaDismissedDate?.toLocaleTimeString()}.`
-                      : "You'll be prompted to fix security if 2FA is inactive."}
+                      ? s.mfaLastSkipped.replace("{date}", mfaDismissedDate?.toLocaleDateString() || "").replace("{time}", mfaDismissedDate?.toLocaleTimeString() || "")
+                      : s.mfaPromptHint}
                 </p>
               </div>
               {isDismissedToday && (
                 <div className="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-700 text-[9px] font-black uppercase tracking-tighter self-start sm:self-auto">
-                  Skipped Today
+                  {s.skippedTodayBadge}
                 </div>
               )}
             </div>
@@ -301,14 +304,14 @@ export function SecuritySettings({ user: initialUser }: { user: any }) {
           {totpSetupMode && (
             <div className="p-6 rounded-2xl border-2 border-emerald-500/30 bg-emerald-500/5 space-y-6 animate-in fade-in zoom-in-95 duration-300">
               <div className="flex items-center justify-between">
-                <h4 className="font-black italic text-lg">Setup Authenticator App</h4>
+                <h4 className="font-black italic text-lg">{s.setupTotpTitle}</h4>
                 <button onClick={cancelTotpSetup} className="text-muted-foreground hover:text-foreground transition-colors">
                   <X className="h-5 w-5" />
                 </button>
               </div>
 
               <p className="text-sm text-muted-foreground leading-relaxed">
-                Scan the QR code below with your authenticator app, then enter the 6-digit code to verify.
+                {s.setupTotpDesc}
               </p>
 
               {totpQR ? (
@@ -319,7 +322,7 @@ export function SecuritySettings({ user: initialUser }: { user: any }) {
 
                   <div className="w-full space-y-2">
                     <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground ml-1">
-                      Or enter this key manually
+                      {s.manualKeyLabel}
                     </label>
                     <div className="flex items-center gap-2">
                       <code className="flex-1 px-4 py-3 bg-muted/50 rounded-xl text-xs font-mono tracking-wider break-all select-all border">
@@ -333,7 +336,7 @@ export function SecuritySettings({ user: initialUser }: { user: any }) {
 
                   <div className="w-full space-y-3">
                     <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground ml-1">
-                      Enter verification code
+                      {s.verificationCodeLabel}
                     </label>
                     <Input type="text" maxLength={6} value={totpCode}
                       onChange={(e) => setTotpCode(e.target.value.replace(/\D/g, ""))}
@@ -343,7 +346,7 @@ export function SecuritySettings({ user: initialUser }: { user: any }) {
                     <Button onClick={handleVerifyTOTP} disabled={totpVerifying || totpCode.length < 6}
                       className="w-full h-12 rounded-xl font-bold bg-emerald-600 hover:bg-emerald-700 shadow-lg shadow-emerald-600/20">
                       {totpVerifying ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Check className="h-4 w-4 mr-2" />}
-                      Verify & Enable
+                      {s.verifyAndEnable}
                     </Button>
                   </div>
                 </div>
@@ -357,13 +360,13 @@ export function SecuritySettings({ user: initialUser }: { user: any }) {
 
           {/* TOTP List */}
           <div className="space-y-4">
-            <h4 className="text-xs font-black uppercase tracking-widest text-muted-foreground ml-1">Authenticator Apps</h4>
+            <h4 className="text-xs font-black uppercase tracking-widest text-muted-foreground ml-1">{s.authenticatorAppsTitle}</h4>
             {totpLoading ? (
               <div className="flex justify-center py-4"><Loader2 className="h-5 w-5 animate-spin text-emerald-600" /></div>
             ) : totpList.length === 0 ? (
               <div className="text-center py-6 border-2 border-dashed rounded-2xl border-muted">
                 <Smartphone className="h-10 w-10 mx-auto text-muted mb-2 opacity-20" />
-                <p className="text-sm text-muted-foreground">No authenticator apps configured.</p>
+                <p className="text-sm text-muted-foreground">{s.noAuthenticators}</p>
               </div>
             ) : (
               <div className="grid gap-3 sm:gap-4">
@@ -376,9 +379,9 @@ export function SecuritySettings({ user: initialUser }: { user: any }) {
                       <div className="min-w-0">
                         <p className="font-bold text-sm truncate">{totp.name}</p>
                         <p className="text-[10px] text-muted-foreground flex flex-wrap items-center gap-x-2">
-                           Added {new Date(totp.createdAt).toLocaleDateString()}
+                           {s.addedOn} {new Date(totp.createdAt).toLocaleDateString()}
                            <span className={`font-black uppercase tracking-tighter ${totp.enabled ? "text-emerald-600" : "text-muted-foreground"}`}>
-                             ● {totp.enabled ? "Active" : "Disabled"}
+                             ● {totp.enabled ? s.active : s.disabled}
                            </span>
                         </p>
                       </div>
@@ -400,13 +403,13 @@ export function SecuritySettings({ user: initialUser }: { user: any }) {
 
           {/* Passkeys List */}
           <div className="space-y-4">
-            <h4 className="text-xs font-black uppercase tracking-widest text-muted-foreground ml-1">Registered Passkeys</h4>
+            <h4 className="text-xs font-black uppercase tracking-widest text-muted-foreground ml-1">{s.registeredPasskeysTitle}</h4>
             {loading ? (
               <div className="flex justify-center py-8"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>
             ) : passkeys.length === 0 ? (
               <div className="text-center py-10 border-2 border-dashed rounded-2xl border-muted">
                 <Fingerprint className="h-12 w-12 mx-auto text-muted mb-3 opacity-20" />
-                <p className="text-sm text-muted-foreground">No passkeys registered yet.</p>
+                <p className="text-sm text-muted-foreground">{s.noPasskeys}</p>
               </div>
             ) : (
               <div className="grid gap-3 sm:gap-4">
@@ -441,11 +444,10 @@ export function SecuritySettings({ user: initialUser }: { user: any }) {
       <div className="bg-amber-500/5 border border-amber-500/20 rounded-[32px] p-8 space-y-4">
         <div className="flex items-center gap-3">
           <Shield className="h-5 w-5 text-amber-600" />
-          <h4 className="font-black italic uppercase tracking-tight text-amber-700">Security Recommendation</h4>
+          <h4 className="font-black italic uppercase tracking-tight text-amber-700">{s.recommendationTitle}</h4>
         </div>
         <p className="text-sm text-amber-800/70 leading-relaxed">
-          For maximum security, combine both a Passkey and an Authenticator App. 
-          Passkeys protect against phishing, while authenticator apps provide time-based verification as a backup.
+          {s.recommendationDesc}
         </p>
       </div>
     </div>
