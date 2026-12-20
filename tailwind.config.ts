@@ -9,7 +9,7 @@ export default {
         "&:where(.liquid-glass-dark, .liquid-glass-dark *)",
         "&:where(.neo-brutalism-dark, .neo-brutalism-dark *)",
       ],
-    ],
+    ] as any,
     content: [
     "./pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./components/**/*.{js,ts,jsx,tsx,mdx}",
