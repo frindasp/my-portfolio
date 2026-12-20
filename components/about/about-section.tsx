@@ -1,15 +1,17 @@
 "use client";
 
 import { MapPin, Mail } from "lucide-react";
+import { CvViewer } from "./cv-viewer";
 import { useTranslation } from "@/hooks/use-translation";
 
 interface AboutSectionProps {
   location: string;
   email: string;
   content: string;
+  cv?: string;
 }
 
-export function AboutSection({ location, email, content }: AboutSectionProps) {
+export function AboutSection({ location, email, content, cv }: AboutSectionProps) {
   const { t } = useTranslation();
   return (
     <section>
@@ -36,6 +38,8 @@ export function AboutSection({ location, email, content }: AboutSectionProps) {
             {email}
           </a>
         </div>
+
+        {cv && <CvViewer url={cv} />}
       </div>
     </section>
   );

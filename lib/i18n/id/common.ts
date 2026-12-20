@@ -79,6 +79,9 @@ export const common = {
     backToLogin: "Kembali ke Login",
   },
   public: {
+    openInNewTab: "Buka di tab baru",
+    download: "Unduh",
+    viewCv: "Lihat CV",
     previousImage: "Gambar sebelumnya",
     nextImage: "Gambar berikutnya",
     backToPortfolio: "Kembali ke portofolio",

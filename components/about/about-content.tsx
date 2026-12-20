@@ -34,7 +34,7 @@ export function AboutContent() {
 
   const location = data?.about?.location ?? "Jakarta, Indonesia";
   const email = data?.about?.email ?? "taufaniafrinda21@gmail.com";
-  const content = pickLanguage(data?.about?.content ?? DEFAULT_CONTENT, lang);
+  const { html, cv } = pickLanguage(data?.about?.content ?? DEFAULT_CONTENT, lang);
 
   if (isLoading) {
     return (
@@ -59,7 +59,7 @@ export function AboutContent() {
 
   return (
     <div className="w-full py-8">
-      <AboutSection location={location} email={email} content={content} />
+      <AboutSection location={location} email={email} content={html} cv={cv} />
     </div>
   );
 }
