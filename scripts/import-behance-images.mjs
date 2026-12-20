@@ -13,11 +13,12 @@ const projectId = html.match(/saved from url=\(\d+\)https:\/\/www\.behance\.net\
 if (!projectId) throw new Error("No Behance project id in this page")
 
 // The file name carries the project id, which leaves out avatars and other projects' covers.
+// Only the gallery itself links to project_modules; the project's own small cover does not.
 const names = [
   ...new Set(
     [...html.matchAll(/<img[^>]*\ssrc="[^"]*_files\/([^"/]+)"/g)]
       .map((m) => decodeURIComponent(m[1]))
-      .filter((name) => name.includes(`${projectId}.`))
+      .filter((name) => name.includes(`${projectId}.`) && new RegExp(`project_modules/[^/]+/${RegExp.escape(name)}`).test(html))
   ),
 ]
 const files = names.map((name) => path.join(file.replace(/\.html?$/, "_files"), name))
