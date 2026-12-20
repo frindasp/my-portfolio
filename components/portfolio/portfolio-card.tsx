@@ -20,6 +20,7 @@ export function PortfolioCard({ portfolio, priority }: PortfolioCardProps) {
 
   return (
     <div
+      data-reveal
       className={cn(
         "group relative flex flex-col overflow-hidden rounded-xl border border-border bg-card",
         "transition-all duration-300 ease-out",

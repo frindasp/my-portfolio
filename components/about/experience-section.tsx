@@ -46,7 +46,7 @@ export function ExperienceSection({ experiences }: ExperienceSectionProps) {
 
   return (
     <section>
-      <div className="flex items-center gap-2 mb-8">
+      <div data-reveal className="flex items-center gap-2 mb-8">
         <Briefcase className="w-5 h-5 text-muted-foreground" />
         <h2 className="text-2xl font-semibold tracking-tight">{t.common.nav.experience}</h2>
       </div>
@@ -58,7 +58,7 @@ export function ExperienceSection({ experiences }: ExperienceSectionProps) {
           const portfolios = exp.portfolios ?? []
 
           return (
-            <li key={exp.id} id={exp.id} className="pl-8 relative group scroll-mt-20">
+            <li key={exp.id} data-reveal id={exp.id} className="pl-8 relative group scroll-mt-20">
               {/* Timeline dot */}
               <span className="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full border-2 border-border bg-background transition-colors group-hover:border-primary" />
 

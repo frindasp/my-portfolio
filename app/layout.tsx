@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { HeaderIndex } from "@/components/layout/header";
+import { ScrollReveal } from "@/components/layout/scroll-reveal";
 import { Footer } from "@/components/layout/footer";
 import { Toaster } from "@/components/ui/sonner";
 import { FloatingLiveChat } from "@/components/messaging/floating-live-chat";
@@ -60,6 +61,7 @@ export default function RootLayout({
               {children}
             </main>
             <Footer />
+            <ScrollReveal />
             <FloatingLiveChat />
             <ActionDock />
             <Toaster position="bottom-left" />

@@ -54,7 +54,7 @@ function FooterContent() {
     <footer className="bg-muted pb-28 pt-24">
       <div className="mx-auto grid w-full max-w-[1376px] gap-12 px-6 sm:grid-cols-2 lg:grid-cols-[1fr_1.3fr_1.5fr_300px]">
         {columns.map(({ title, links }) => (
-          <nav key={title} aria-label={title}>
+          <nav key={title} data-reveal aria-label={title}>
             <h2 className="font-medium">{title}</h2>
             <ul className="mt-5 space-y-3.5 text-[15px] text-muted-foreground">
               {links.map((link) => (
@@ -65,7 +65,7 @@ function FooterContent() {
             </ul>
           </nav>
         ))}
-        <div>
+        <div data-reveal>
           <form onSubmit={writeEmail}>
             <label className="block font-medium">
               {f.workWithMe}

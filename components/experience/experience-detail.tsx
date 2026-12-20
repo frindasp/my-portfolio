@@ -88,7 +88,7 @@ export function ExperienceDetail({ id }: { id: string }) {
       </Link>
 
       {/* Header */}
-      <div className="space-y-3">
+      <div data-reveal className="space-y-3">
         <CompanyLogo exp={exp} className="h-16 rounded-xl" />
         <h1 className="text-3xl font-bold tracking-tight">{exp.role}</h1>
         <p className="text-lg text-muted-foreground">
@@ -110,7 +110,7 @@ export function ExperienceDetail({ id }: { id: string }) {
 
       {/* Skills */}
       {skills.length > 0 && (
-        <div className="space-y-2">
+        <div data-reveal className="space-y-2">
           <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Skills</p>
           <div className="flex flex-wrap gap-2">
             {skills.map((s) => (
@@ -127,7 +127,7 @@ export function ExperienceDetail({ id }: { id: string }) {
 
       {/* Description */}
       {description.length > 0 && (
-        <div className="space-y-2">
+        <div data-reveal className="space-y-2">
           <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Responsibilities</p>
           <ul className="space-y-3 text-sm text-foreground/80">
             {description.map((point, i) => (
@@ -143,7 +143,7 @@ export function ExperienceDetail({ id }: { id: string }) {
       {/* Related Portfolio */}
       {portfolios.length > 0 && (
         <div className="space-y-4">
-          <div className="flex items-center gap-2">
+          <div data-reveal className="flex items-center gap-2">
             <FolderOpen className="w-4 h-4 text-muted-foreground" />
             <p className="text-sm font-semibold">Related Projects</p>
           </div>

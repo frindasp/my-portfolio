@@ -83,25 +83,27 @@ export function HomeContent() {
       <Projects portfolios={portfolios} isLoading={isLoading} isError={isError} />
 
       <section className={cn(wrap, "py-32 text-center md:py-52")}>
-        <p className="text-2xl font-light leading-[1.5] md:text-[36px]">
+        <p data-reveal className="text-2xl font-light leading-[1.5] md:text-[36px]">
           {h.quote.line1}
           <span className="block text-muted-foreground">{h.quote.line2}</span>
         </p>
-        <div className="mt-8 flex flex-wrap justify-center gap-8 text-base">
+        <div data-reveal className="mt-8 flex flex-wrap justify-center gap-8 text-base">
           <Link href="/about" className={cn(textLink, accent)}>{h.quote.myStory} <ArrowRight className="h-4 w-4" /></Link>
           <Link href="/experience" className={textLink}>{h.quote.whereWorked} <ArrowRight className="h-4 w-4" /></Link>
         </div>
       </section>
 
       <section className="bg-[radial-gradient(45%_55%_at_35%_105%,hsl(var(--glow-warm)/.65),transparent),radial-gradient(45%_60%_at_72%_105%,hsl(var(--glow-cool)/.7),transparent),radial-gradient(60%_95%_at_50%_105%,hsl(var(--brand)/.55),transparent)] bg-no-repeat px-6 pb-32 pt-24 text-center">
-        <Monogram className="h-[84px] w-[84px] rotate-[20deg] rounded-[20px] text-[44px] shadow-[0_0_60px_rgba(110,90,255,.7)]" />
-        <h2 className="mt-8 text-[44px] font-medium leading-[1.14] tracking-tight md:text-[72px]">
-          {h.cta.titleLine1}<br />{h.cta.titleLine2}
-        </h2>
-        <p className="mx-auto mt-6 max-w-[640px] text-lg leading-relaxed text-foreground/70 md:text-xl">
+        <div data-reveal>
+          <Monogram className="h-[84px] w-[84px] rotate-[20deg] rounded-[20px] text-[44px] shadow-[0_0_60px_rgba(110,90,255,.7)]" />
+          <h2 className="mt-8 text-[44px] font-medium leading-[1.14] tracking-tight md:text-[72px]">
+            {h.cta.titleLine1}<br />{h.cta.titleLine2}
+          </h2>
+        </div>
+        <p data-reveal className="mx-auto mt-6 max-w-[640px] text-lg leading-relaxed text-foreground/70 md:text-xl">
           {h.cta.subtitle}
         </p>
-        <div className="mt-10 flex flex-wrap justify-center gap-4 text-lg">
+        <div data-reveal className="mt-10 flex flex-wrap justify-center gap-4 text-lg">
           <Link href="/portfolio" className={cn(primaryBtn, "h-16 px-9")}>{h.cta.viewPortfolio}</Link>
           <a href={`mailto:${email}`} className={cn(ghostBtn, "h-16 px-9")}>{h.cta.emailMe}</a>
         </div>
@@ -136,40 +138,40 @@ function Hero({
   return (
     <section className="pb-24 pt-28">
       <div className={cn(wrap, "text-center")}>
-        <p className="flex flex-wrap items-center justify-center gap-2 text-sm text-foreground/80">
+        <p className="flex flex-wrap items-center justify-center gap-2 text-sm text-foreground/80 motion-safe:animate-[rise_.7s_cubic-bezier(.22,1,.36,1)_0s_backwards]">
           <Sparkle className="h-3 w-3 fill-current" />
           {current ? h.nowAt.replace("{company}", current) : h.interiorDesigner} ·
           <Link href="/experience" className={cn(accent, "inline-flex items-center gap-1 hover:underline")}>
             {h.seeExperience} <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </p>
-        <h1 className="mt-7 bg-gradient-to-b from-foreground to-foreground/75 bg-clip-text pb-2 text-[44px] font-medium leading-[1.1] tracking-tight text-transparent md:text-[72px]">
+        <h1 className="motion-safe:animate-[rise_.7s_cubic-bezier(.22,1,.36,1)_0s_backwards] mt-7 bg-gradient-to-b from-foreground to-foreground/75 bg-clip-text pb-2 text-[44px] font-medium leading-[1.1] tracking-tight text-transparent md:text-[72px]">
           {h.headline}
         </h1>
-        <p className={cn(muted, "mx-auto mt-4 max-w-[680px] text-lg leading-relaxed md:text-xl")}>
+        <p className={cn(muted, "motion-safe:animate-[rise_.7s_cubic-bezier(.22,1,.36,1)_.15s_backwards] mx-auto mt-4 max-w-[680px] text-lg leading-relaxed md:text-xl")}>
           {h.subtitle}
         </p>
-        <div className="mt-8 flex flex-wrap justify-center gap-3.5">
+        <div className="motion-safe:animate-[rise_.7s_cubic-bezier(.22,1,.36,1)_.3s_backwards] mt-8 flex flex-wrap justify-center gap-3.5">
           <Link href="/portfolio" className={cn(primaryBtn, "h-[50px] px-7")}>{h.viewPortfolio}</Link>
           <Link href="/about" className={cn(ghostBtn, "h-[50px] px-7")}>{h.aboutMe} <ArrowRight className="h-4 w-4" /></Link>
         </div>
-        <p className="mt-5 text-sm text-muted-foreground">{h.roleTags.replace("{location}", location)}</p>
+        <p className="motion-safe:animate-[rise_.7s_cubic-bezier(.22,1,.36,1)_.4s_backwards] mt-5 text-sm text-muted-foreground">{h.roleTags.replace("{location}", location)}</p>
       </div>
 
       <div className={cn(wrap, "mt-16")}>
-        <div className="relative aspect-video overflow-hidden rounded-2xl shadow-[0_0_120px_hsl(var(--brand)/.28)]">
+        <div className="motion-safe:animate-[rise_.7s_cubic-bezier(.22,1,.36,1)_.15s_backwards] relative aspect-video overflow-hidden rounded-2xl shadow-[0_0_120px_hsl(var(--brand)/.28)]">
           <div className="absolute inset-0 motion-safe:animate-[home-drift_18s_ease-in-out_infinite_alternate]">
             <Cover portfolio={cover} index={0} fit />
           </div>
           <div className="absolute inset-0 bg-gradient-to-b from-white via-white/40 to-transparent motion-safe:animate-[home-reveal_3s_ease-out_.4s_forwards] motion-reduce:hidden" />
         </div>
 
-        <ul className="mt-8 flex flex-wrap justify-center gap-x-7 gap-y-2 text-sm font-medium text-foreground/80">
+        <ul data-reveal className="mt-8 flex flex-wrap justify-center gap-x-7 gap-y-2 text-sm font-medium text-foreground/80">
           <li className="font-normal text-muted-foreground">{h.worksWith}</li>
           {tools.map((tool) => <li key={tool}>{tool}</li>)}
         </ul>
 
-        <div className="mt-14 flex flex-col justify-between gap-10 lg:flex-row lg:items-center">
+        <div data-reveal className="mt-14 flex flex-col justify-between gap-10 lg:flex-row lg:items-center">
           <dl className="flex gap-10 md:gap-14">
             {stats.map(([value, label]) => (
               <div key={label} className="flex flex-col-reverse justify-end gap-1">
@@ -208,7 +210,7 @@ function Workflow({ portfolios }: { portfolios: Portfolio[] }) {
 
   return (
     <section className={cn(wrap, "py-24")}>
-      <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
+      <div data-reveal className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
         <div>
           <h2 className={h2}>{w.title}</h2>
           <p className={cn(muted, "mt-3 max-w-[540px] text-lg leading-snug")}>
@@ -233,7 +235,7 @@ function Workflow({ portfolios }: { portfolios: Portfolio[] }) {
       </div>
 
       <div className="mt-7 grid gap-4 md:grid-cols-2">
-        <article className={cn(card(1), "grid gap-8 bg-card bg-[radial-gradient(80%_120%_at_85%_0,hsl(var(--brand)/.25),transparent_75%)] p-7 md:col-span-2 lg:grid-cols-2")}>
+        <article data-reveal className={cn(card(1), "grid gap-8 bg-card bg-[radial-gradient(80%_120%_at_85%_0,hsl(var(--brand)/.25),transparent_75%)] p-7 md:col-span-2 lg:grid-cols-2")}>
           <div className="flex flex-col items-start justify-center">
             <p className={cn(accent, "text-sm")}>{w.concept.eyebrow}</p>
             <h3 className="mt-2 text-[28px] font-medium">{w.concept.title}</h3>
@@ -281,7 +283,7 @@ function Workflow({ portfolios }: { portfolios: Portfolio[] }) {
           <FloorPlan className="absolute inset-0 h-full w-full p-5 text-brand-text" />
         </SmallCard>
 
-        <article className={cn(card(3), "flex flex-wrap items-center gap-x-5 gap-y-3 bg-card px-7 py-6 md:col-span-2")}>
+        <article data-reveal className={cn(card(3), "flex flex-wrap items-center gap-x-5 gap-y-3 bg-card px-7 py-6 md:col-span-2")}>
           <span aria-hidden="true" className="grid grid-cols-3 gap-1">
             {swatches.slice(0, 9).map((color) => <i key={color} className="h-3 w-3 rounded-[3px]" style={{ background: color }} />)}
           </span>
@@ -312,7 +314,7 @@ function SmallCard({
   children: ReactNode;
 }) {
   return (
-    <article className={cn(className, "flex min-h-[215px] flex-col gap-6 bg-card p-6 sm:flex-row")}>
+    <article data-reveal className={cn(className, "flex min-h-[215px] flex-col gap-6 bg-card p-6 sm:flex-row")}>
       <div className="flex flex-1 flex-col items-start">
         <p className="text-sm text-muted-foreground">{eyebrow}</p>
         <h3 className="mt-1.5 text-2xl font-medium">{title}</h3>
@@ -354,7 +356,7 @@ function Profile({ location }: { location: string }) {
         </div>
       </TiltCard>
 
-      <div className="max-w-[560px]">
+      <div data-reveal className="max-w-[560px]">
         <h2 className={h2}>{p.title}</h2>
         <p className={cn(muted, "mt-4")}>{p.subtitle}</p>
         <table className="mt-6 w-full table-fixed border-t text-left text-[15px]">
@@ -421,7 +423,7 @@ function TiltCard({ children }: { children: ReactNode }) {
   };
 
   return (
-    <div className="home-tilt" onPointerMove={follow} onPointerLeave={reset} onPointerCancel={reset}>
+    <div data-reveal className="home-tilt" onPointerMove={follow} onPointerLeave={reset} onPointerCancel={reset}>
       {children}
     </div>
   );
@@ -438,7 +440,7 @@ function Process({ email, cover }: { email: string; cover?: Portfolio }) {
 
   return (
     <section className={cn(wrap, "pb-44 pt-24")}>
-      <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+      <div data-reveal className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
         <div>
           <h2 className={h2}>{pr.title}</h2>
           <p className={cn(muted, "mt-3 text-lg")}>{pr.subtitle}</p>
@@ -498,7 +500,7 @@ function Cursor({ label, className }: { label: string; className: string }) {
 
 function ProcessItem({ title, text, children }: { title: string; text: string; children: ReactNode }) {
   return (
-    <article>
+    <article data-reveal>
       <div aria-hidden="true" className="relative h-[320px] overflow-hidden">{children}</div>
       <h3 className="mt-9 text-lg font-medium">{title}</h3>
       <p className={cn(muted, "mt-2 max-w-[390px] text-[15px] leading-relaxed")}>{text}</p>
@@ -526,7 +528,7 @@ function Projects({ portfolios, isLoading, isError }: { portfolios: Portfolio[];
 
   return (
     <section className="bg-muted py-24">
-      <div className={cn(wrap, "flex flex-col justify-between gap-6 md:flex-row md:items-end")}>
+      <div data-reveal className={cn(wrap, "flex flex-col justify-between gap-6 md:flex-row md:items-end")}>
         <div>
           <p className={cn(accent, "text-sm uppercase tracking-wide")}>{pj.eyebrow}</p>
           <h2 className="mt-4 text-[38px] font-medium leading-[1.2] tracking-tight md:text-[52px]">{pj.titleLine1}<br />{pj.titleLine2}</h2>
@@ -540,6 +542,7 @@ function Projects({ portfolios, isLoading, isError }: { portfolios: Portfolio[];
         <>
           <div
             ref={track}
+            data-reveal
             className="no-scrollbar relative mt-12 flex snap-x snap-mandatory gap-5 overflow-x-auto px-[calc(50%-var(--card)/2)] [--card:min(740px,84vw)] md:gap-10">
             {portfolios.map((portfolio, i) => (
               <Link

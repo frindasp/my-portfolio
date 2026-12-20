@@ -71,7 +71,7 @@ function Gallery({ images, title }: { images: Portfolio["images"]; title: string
     "absolute top-1/2 h-10 w-10 -translate-y-1/2 rounded-full bg-background/80 text-foreground shadow-md backdrop-blur hover:bg-background sm:h-12 sm:w-12"
 
   return (
-    <div className="space-y-3">
+    <div data-reveal className="space-y-3">
       <Carousel
         ref={region}
         setApi={setApi}
@@ -200,7 +200,7 @@ export function PortfolioDetail({ id }: { id: string }) {
       {images.length > 0 && <Gallery key={portfolio.id} images={images} title={portfolio.title} />}
 
       {/* Header */}
-      <div className="space-y-4">
+      <div data-reveal className="space-y-4">
         <h1 className="text-3xl font-bold tracking-tight">{portfolio.title}</h1>
 
         {/* Tags */}
@@ -225,7 +225,7 @@ export function PortfolioDetail({ id }: { id: string }) {
 
       {/* Experience link */}
       {exp && (
-        <div className="rounded-xl border border-border bg-muted/30 p-4 space-y-2">
+        <div data-reveal className="rounded-xl border border-border bg-muted/30 p-4 space-y-2">
           <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
             Related Experience
           </p>
