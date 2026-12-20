@@ -62,8 +62,10 @@ import { cn } from "@/lib/utils";
 import { formatDistanceToNow } from "date-fns";
 
 import React from "react";
+import { useTranslation } from "@/hooks/use-translation";
 
 export default function ChatWindow(): React.ReactElement | null {
+  const { t } = useTranslation();
   const { 
     messages, setMessages, addMessage, 
     conversations, setConversations, 
@@ -268,7 +270,7 @@ export default function ChatWindow(): React.ReactElement | null {
           setAnonymousUser(res.userId);
           currentUserId = res.userId;
         } else {
-          toast.error("Failed to start session");
+          toast.error(t.chat.toasts.startSessionFailed);
           setSending(false);
           return;
         }
@@ -299,11 +301,11 @@ export default function ChatWindow(): React.ReactElement | null {
           getConversations(email, currentUserId || undefined).then(setConversations);
         }
       } else {
-        toast.error("Failed to send message");
+        toast.error(t.chat.toasts.sendFailed);
       }
     } catch (error) {
       console.error("Chat error:", error);
-      toast.error("An error occurred");
+      toast.error(t.chat.toasts.error);
     } finally {
       setSending(false);
     }
@@ -331,10 +333,10 @@ export default function ChatWindow(): React.ReactElement | null {
         setActiveConv(res.conversation.id);
         setNewTitle("");
       } else {
-        toast.error("Failed to start new thread");
+        toast.error(t.chat.toasts.createFailed);
       }
     } catch (err) {
-      toast.error("An error occurred");
+      toast.error(t.chat.toasts.error);
     } finally {
       setIsCreating(false);
     }
@@ -345,14 +347,14 @@ export default function ChatWindow(): React.ReactElement | null {
     try {
       const res = await updateConversationAlias(activeConvId, userNickname, adminNickname);
       if (res.success) {
-        toast.success("Nicknames updated");
+        toast.success(t.chat.toasts.nicknamesUpdated);
         setIsEditingAlias(false);
         setConversations(conversations.map((c) => 
           c.id === activeConvId ? { ...c, userAlias: userNickname, adminAlias: adminNickname } : c
         ));
       }
     } catch (err) {
-      toast.error("Failed to update nicknames");
+      toast.error(t.chat.toasts.updateNicknamesFailed);
     }
   };
 
@@ -360,7 +362,7 @@ export default function ChatWindow(): React.ReactElement | null {
     const res = await toggleConversationPinnedStatus(id, !isPinned);
     if (res.success) {
       setConversations(conversations.map(c => c.id === id ? { ...c, userState: { ...c.userState, isPinned: !isPinned } } : c) as any);
-      toast.success(!isPinned ? "Chat disematkan" : "Batal sematkan");
+      toast.success(!isPinned ? t.chat.toasts.pinned : t.chat.toasts.unpinned);
     }
   };
 
@@ -368,7 +370,7 @@ export default function ChatWindow(): React.ReactElement | null {
     const res = await toggleConversationFavoriteStatus(id, !isFavorite);
     if (res.success) {
       setConversations(conversations.map(c => c.id === id ? { ...c, userState: { ...c.userState, isFavorite: !isFavorite } } : c) as any);
-      toast.success(!isFavorite ? "Tambah ke favorit" : "Hapus dari favorit");
+      toast.success(!isFavorite ? t.chat.toasts.favorited : t.chat.toasts.unfavorited);
     }
   };
 
@@ -376,7 +378,7 @@ export default function ChatWindow(): React.ReactElement | null {
     const res = await toggleConversationArchivedStatus(id, !isArchived);
     if (res.success) {
       setConversations(conversations.map(c => c.id === id ? { ...c, userState: { ...c.userState, isArchived: !isArchived } } : c) as any);
-      toast.success(!isArchived ? "Chat diarsipkan" : "Chat dikeluarkan dari arsip");
+      toast.success(!isArchived ? t.chat.toasts.archived : t.chat.toasts.restored);
     }
   };
 
@@ -384,7 +386,7 @@ export default function ChatWindow(): React.ReactElement | null {
     const res = await toggleConversationMutedStatus(id, !isMuted);
     if (res.success) {
       setConversations(conversations.map(c => c.id === id ? { ...c, userState: { ...c.userState, isMuted: !isMuted } } : c) as any);
-      toast.success(!isMuted ? "Notifikasi dibisukan" : "Notifikasi dibunyikan");
+      toast.success(!isMuted ? t.chat.toasts.muted : t.chat.toasts.unmuted);
     }
   };
 
@@ -397,7 +399,7 @@ export default function ChatWindow(): React.ReactElement | null {
         return next;
       });
       setConversations(conversations.map(c => c.id === id ? { ...c, userState: { ...c.userState, isRead: !isRead } } : c) as any);
-      toast.success(!isRead ? "Tandai belum dibaca" : "Tandai sudah dibaca");
+      toast.success(!isRead ? t.chat.toasts.markedUnread : t.chat.toasts.markedRead);
     }
   };
 
@@ -427,18 +429,18 @@ export default function ChatWindow(): React.ReactElement | null {
       <div className="flex flex-col h-full bg-background">
         <div className="p-3 border-b bg-muted/20 space-y-3">
            <div className="flex items-center gap-1 p-1 bg-muted/40 rounded-lg overflow-x-auto no-scrollbar">
-            {['all', 'unread', 'favorite', 'archive', 'muted'].map((t) => (
-              <button key={t} onClick={() => setFilterTab(t)} className={cn(
+            {(['all', 'unread', 'favorite', 'archive', 'muted'] as const).map((tab) => (
+              <button key={tab} onClick={() => setFilterTab(tab)} className={cn(
                 "whitespace-nowrap px-2.5 py-1 rounded-md text-[9px] font-bold capitalize transition-all",
-                filterTab === t ? "bg-background shadow-sm text-primary" : "text-muted-foreground hover:text-foreground"
+                filterTab === tab ? "bg-background shadow-sm text-primary" : "text-muted-foreground hover:text-foreground"
               )}>
-                {t === 'unread' ? `Belum dibaca ${Object.keys(unreadCounts).length || ''}` : t === 'all' ? 'Semua' : t === 'favorite' ? 'Favorit' : t === 'archive' ? 'Arsip' : 'Dibisukan'}
+                {tab === 'unread' ? `${t.chat.sidebar.tabs.unread} ${Object.keys(unreadCounts).length || ''}` : t.chat.sidebar.tabs[tab]}
               </button>
             ))}
           </div>
            <div className="relative flex gap-2">
               <Input 
-                placeholder="Judul obrolan baru..." 
+                placeholder={t.chat.sidebar.newTitle} 
                 value={newTitle}
                 onChange={(e) => setNewTitle(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleCreateConversation()}
@@ -461,7 +463,7 @@ export default function ChatWindow(): React.ReactElement | null {
            {filteredConversations.length === 0 ? (
              <div className="h-full flex flex-col items-center justify-center opacity-30 p-8 text-center gap-2">
                <MessageCircle className="h-10 w-10" />
-               <p className="text-[10px]">Tidak ada obrolan ditemukan.</p>
+               <p className="text-[10px]">{t.chat.sidebar.noThreads}</p>
              </div>
            ) : (
              filteredConversations.map((c: any) => (
@@ -484,14 +486,14 @@ export default function ChatWindow(): React.ReactElement | null {
                     <div className="flex justify-between items-start gap-2">
                        <div className="flex items-center gap-1 min-w-0">
                           {c.userState?.isPinned && <Pin className="h-3 w-3 text-primary shrink-0 rotate-45" />}
-                          <p className="text-[11px] font-bold truncate leading-tight">{c.title || "Support"}</p>
+                          <p className="text-[11px] font-bold truncate leading-tight">{c.title || t.chat.status.support}</p>
                        </div>
                        <span className="text-[8px] font-mono whitespace-nowrap"><DateHover date={c.updatedAt}>{formatDistanceToNow(new Date(c.updatedAt), { addSuffix: false })}</DateHover></span>
                     </div>
                     <div className="flex items-center justify-between mt-0.5">
                        <p className="text-[10px] text-muted-foreground truncate flex-1 opacity-70">
                           {typingUsers[c.id]?.length > 0 ? (
-                            <span className="text-primary animate-pulse italic font-bold">Sedang mengetik...</span>
+                            <span className="text-primary animate-pulse italic font-bold">{t.chat.status.typing}</span>
                           ) : (
                             <>{c.userAlias ? `[${c.userAlias}] ` : ""}{c.messages?.[0]?.content || (c as any).lastMessage?.content || "..."}</>
                           )}
@@ -509,19 +511,19 @@ export default function ChatWindow(): React.ReactElement | null {
                     <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" className="h-6 w-6 rounded-lg"><MoreVertical className="h-3 w-3" /></Button></DropdownMenuTrigger>
                     <DropdownMenuContent align="end" className="w-40 rounded-xl shadow-xl glassmorphism">
                       <DropdownMenuItem onClick={() => handleToggleArchive(c.id, !!c.userState?.isArchived)} className="gap-2 text-[10px]">
-                        {c.userState?.isArchived ? <ArchiveRestore className="h-3 w-3" /> : <Archive className="h-3 w-3" />} {c.userState?.isArchived ? "Buka Arsip" : "Arsipkan"}
+                        {c.userState?.isArchived ? <ArchiveRestore className="h-3 w-3" /> : <Archive className="h-3 w-3" />} {c.userState?.isArchived ? t.chat.actions.unarchive : t.chat.actions.archive}
                       </DropdownMenuItem>
                       <DropdownMenuItem onClick={() => handleTogglePin(c.id, !!c.userState?.isPinned)} className="gap-2 text-[10px]">
-                        {c.userState?.isPinned ? <PinOff className="h-3 w-3" /> : <Pin className="h-3 w-3" />} {c.userState?.isPinned ? "Lepas Sematan" : "Sematkan"}
+                        {c.userState?.isPinned ? <PinOff className="h-3 w-3" /> : <Pin className="h-3 w-3" />} {c.userState?.isPinned ? t.chat.actions.unpin : t.chat.actions.pin}
                       </DropdownMenuItem>
                       <DropdownMenuItem onClick={() => handleToggleRead(c.id, !!c.userState?.isRead)} className="gap-2 text-[10px]">
-                        <CheckCircle2 className="h-3 w-3" /> {c.userState?.isRead ? "Belum Dibaca" : "Sudah Dibaca"}
+                        <CheckCircle2 className="h-3 w-3" /> {c.userState?.isRead ? t.chat.actions.unread : t.chat.actions.read}
                       </DropdownMenuItem>
                       <DropdownMenuItem onClick={() => handleToggleFavorite(c.id, !!c.userState?.isFavorite)} className="gap-2 text-[10px]">
-                        <Star className={cn("h-3 w-3", c.userState?.isFavorite && "fill-primary")} /> Favorit
+                        <Star className={cn("h-3 w-3", c.userState?.isFavorite && "fill-primary")} /> {c.userState?.isFavorite ? t.chat.actions.unfavorite : t.chat.actions.favorite}
                       </DropdownMenuItem>
                       <DropdownMenuItem onClick={() => handleToggleMute(c.id, !!c.userState?.isMuted)} className="gap-2 text-[10px]">
-                        {c.userState?.isMuted ? <Bell className="h-3 w-3" /> : <VolumeX className="h-3 w-3" />} {c.userState?.isMuted ? "Bunyikan" : "Bisukan"}
+                        {c.userState?.isMuted ? <Bell className="h-3 w-3" /> : <VolumeX className="h-3 w-3" />} {c.userState?.isMuted ? t.chat.actions.unmute : t.chat.actions.mute}
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
@@ -546,7 +548,7 @@ export default function ChatWindow(): React.ReactElement | null {
           <div>
             <div className="flex items-center gap-2">
               <h3 className="text-sm font-semibold truncate max-w-[120px]">
-                {activeConv?.title || "Support"}
+                {activeConv?.title || t.chat.status.support}
               </h3>
               <button onClick={() => {
                 setUserNickname(activeConv?.userAlias || "");
@@ -562,43 +564,43 @@ export default function ChatWindow(): React.ReactElement | null {
                  Object.values(onlineUsers).some(u => u.isOnline) ? "bg-green-500 animate-pulse" : "bg-muted-foreground/30"
                )} />
                <p className="text-[9px] text-muted-foreground uppercase font-bold tracking-widest">
-                 {Object.values(onlineUsers).some(u => u.isOnline) ? "ONLINE" : "OFFLINE"}
+                 {Object.values(onlineUsers).some(u => u.isOnline) ? t.chat.status.online : t.chat.status.offline}
                </p>
             </div>
           </div>
         </div>
         {!isRegistered && (
           <Button variant="ghost" size="sm" onClick={() => setShowAuth(true)} className="text-xs gap-1 h-8">
-            <LogIn className="h-3 w-3" /> Login
+            <LogIn className="h-3 w-3" /> {t.common.nav.login}
           </Button>
         )}
       </div>
 
       {isEditingAlias && (
         <div className="p-4 bg-muted/30 border-b animate-in slide-in-from-top duration-300">
-           <p className="text-[10px] font-bold uppercase tracking-wider mb-2 opacity-60">Nama Panggilan Obrolan</p>
+           <p className="text-[10px] font-bold uppercase tracking-wider mb-2 opacity-60">{t.chat.dialogs.nicknames}</p>
            <div className="space-y-2">
              <div className="flex flex-col gap-1">
-               <label className="text-[9px] font-medium ml-1">Alias Anda (User)</label>
+               <label className="text-[9px] font-medium ml-1">{t.chat.dialogs.userAlias}</label>
                <Input 
-                 placeholder="Set your nickname..." 
+                 placeholder={t.chat.dialogs.userAliasPlaceholder}
                  value={userNickname} 
                  onChange={(e) => setUserNickname(e.target.value)}
                  className="h-8 text-[11px] rounded-lg"
                />
              </div>
              <div className="flex flex-col gap-1">
-               <label className="text-[9px] font-medium ml-1">Alias Admin</label>
+               <label className="text-[9px] font-medium ml-1">{t.chat.dialogs.adminAlias}</label>
                <Input 
-                 placeholder="Set admin's nickname..." 
+                 placeholder={t.chat.dialogs.adminAliasPlaceholder}
                  value={adminNickname} 
                  onChange={(e) => setAdminNickname(e.target.value)}
                  className="h-8 text-[11px] rounded-lg"
                />
              </div>
              <div className="flex gap-2 pt-1">
-               <Button size="sm" className="h-7 text-[10px] flex-1 rounded-lg" onClick={handleUpdateAlias}>Simpan</Button>
-               <Button size="sm" variant="ghost" className="h-7 text-[10px] rounded-lg" onClick={() => setIsEditingAlias(false)}>Batal</Button>
+               <Button size="sm" className="h-7 text-[10px] flex-1 rounded-lg" onClick={handleUpdateAlias}>{t.chat.actions.save}</Button>
+               <Button size="sm" variant="ghost" className="h-7 text-[10px] rounded-lg" onClick={() => setIsEditingAlias(false)}>{t.chat.actions.cancel}</Button>
              </div>
            </div>
         </div>
@@ -611,7 +613,7 @@ export default function ChatWindow(): React.ReactElement | null {
         {loadingHistory ? (
           <div className="flex flex-col items-center justify-center h-full opacity-30 gap-2">
              <Loader2 className="h-5 w-5 animate-spin" />
-             <p className="text-[10px] font-mono tracking-tighter">Menghubungkan ke riwayat...</p>
+             <p className="text-[10px] font-mono tracking-tighter">{t.chat.status.loadingHistory}</p>
           </div>
         ) : messages.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full text-center space-y-4 opacity-30 px-6">
@@ -619,8 +621,8 @@ export default function ChatWindow(): React.ReactElement | null {
               <User className="h-10 w-10 text-muted-foreground" />
             </div>
             <div className="space-y-1">
-              <p className="text-xs font-medium">Obrolan baru dimulai.</p>
-              <p className="text-[10px]">Ketik pesan di bawah untuk memulai!</p>
+              <p className="text-xs font-medium">{t.chat.status.newChatStarted}</p>
+              <p className="text-[10px]">{t.chat.status.typeBelowPrompt}</p>
             </div>
           </div>
         ) : (
@@ -636,7 +638,7 @@ export default function ChatWindow(): React.ReactElement | null {
             >
               {msg.isAdmin && (
                 <span className="text-[9px] font-bold mb-1 opacity-50 px-1">
-                  Admin - {activeConv?.adminAlias || msg.user?.name || msg.senderEmail || "Support"}
+                  Admin - {activeConv?.adminAlias || msg.user?.name || msg.senderEmail || t.chat.status.support}
                 </span>
               )}
               <div className={cn(
@@ -670,7 +672,7 @@ export default function ChatWindow(): React.ReactElement | null {
 
       {!isRegistered && (
         <div className="px-4 py-2 bg-primary/5 text-[10px] text-center text-primary/80 border-t border-t-primary/10">
-          Chatting as Guest. <button onClick={() => setShowAuth(true)} className="underline font-bold text-primary">Login / Register</button> to save history.
+          {t.chat.status.guestPrefix} <button onClick={() => setShowAuth(true)} className="underline font-bold text-primary">{t.chat.status.loginRegister}</button> {t.chat.status.guestSuffix}
         </div>
       )}
 
@@ -680,7 +682,7 @@ export default function ChatWindow(): React.ReactElement | null {
             value={content}
             onChange={(e) => handleInputChange(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && handleSendMessage()}
-            placeholder="Ketik pesan..."
+            placeholder={t.chat.placeholders.typeMessage}
             className="flex-1 pr-12 rounded-2xl bg-background border-primary/20 focus-visible:ring-primary/20 h-11 text-sm shadow-inner"
             disabled={sending || (!isRegistered && messageCount >= 3)}
           />
