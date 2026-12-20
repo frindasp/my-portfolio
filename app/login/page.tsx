@@ -15,7 +15,7 @@ import {
   resetPassword 
 } from "@/app/actions/messaging";
 import { verifyResetOTP, verifyGoogleForReset } from "@/app/actions/auth";
-import { GoogleOAuthProvider, GoogleLogin } from "@react-oauth/google";
+import { GoogleOAuthProvider, GoogleLogin, type CredentialResponse } from "@react-oauth/google";
 import { 
   generateAuthenticationOptionsAction, 
   verifyAuthenticationAction
@@ -70,9 +70,9 @@ function LoginForm() {
   }, [countdown]);
 
   // Handle Google Login
-  const handleGoogleSuccess = async (credentialResponse: any) => {
+  const handleGoogleSuccess = async (credentialResponse: CredentialResponse) => {
     if (!credentialResponse?.credential) {
-      toast.error("Google authentication failed");
+      toast.error(t.common.auth.googleAuthFailed);
       return;
     }
 
@@ -80,15 +80,15 @@ function LoginForm() {
     try {
       const res = await loginWithGoogle(credentialResponse.credential);
       if (res.success) {
-        toast.success("Welcome back!");
+        toast.success(t.common.auth.welcomeBack);
         router.push(callbackUrl);
         router.refresh();
       } else {
-        toast.error(res.error || "Google login failed");
+        toast.error(res.error || t.common.auth.googleLoginFailed);
       }
     } catch (err) {
       console.error(err);
-      toast.error("Something went wrong during Google login");
+      toast.error(t.common.auth.googleLoginError);
     } finally {
       setLoading(false);
     }
@@ -103,27 +103,27 @@ function LoginForm() {
       const res = await loginWithPassword(email, password);
       if (res.success) {
         if (res.requires2FA) {
-          toast.info("Security verification required.");
+          toast.info(t.common.auth.securityVerificationRequired);
           setMode("passkey-2fa");
           setStep(2);
           setMfaSubStep("choice");
           if (res.userId) setTotp2faUserId(res.userId);
         } else {
           // No MFA required, check if we should show enrollment prompt
-           const shouldPrompt = (res.user as any).showMfaEnrollment;
+           const shouldPrompt = res.user?.showMfaEnrollment;
            if (shouldPrompt) {
              setShowMfaPrompt(true);
            } else {
-             toast.success("Welcome back!");
+             toast.success(t.common.auth.welcomeBack);
              router.push(callbackUrl);
              router.refresh();
            }
         }
       } else {
-        toast.error(res.error || "Login failed");
+        toast.error(res.error || t.common.auth.loginFailed);
       }
     } catch (err) {
-      toast.error("Something went wrong");
+      toast.error(t.common.auth.somethingWentWrong);
     } finally {
       setLoading(false);
     }
@@ -133,31 +133,31 @@ function LoginForm() {
   const handlePasskeyAuth = async (targetEmail?: string) => {
     const mailToUse = targetEmail || email;
     if (!mailToUse) {
-      toast.error("Please enter your email first.");
+      toast.error(t.common.auth.enterEmailFirst);
       return;
     }
 
     setLoading(true);
     try {
       const optionsResult = await generateAuthenticationOptionsAction(mailToUse);
-      if (!optionsResult.success) {
+      if (!optionsResult.success || !optionsResult.options) {
         toast.error(optionsResult.error);
         return;
       }
 
-      const assertionRes = await startAuthentication({ optionsJSON: optionsResult.options as any });
+      const assertionRes = await startAuthentication({ optionsJSON: optionsResult.options });
       
       const verificationResult = await verifyAuthenticationAction(assertionRes);
       if (verificationResult.success) {
-        toast.success("Authenticated successfully!");
+        toast.success(t.common.auth.authenticatedSuccess);
         router.push(callbackUrl);
         router.refresh();
       } else {
         toast.error(verificationResult.error);
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error(error);
-      toast.error(error.message || "Passkey authentication failed.");
+      toast.error(error instanceof Error ? error.message : t.common.auth.passkeyAuthFailed);
     } finally {
       setLoading(false);
     }
@@ -171,7 +171,7 @@ function LoginForm() {
     try {
       const res = await sendVerificationOTP(email);
       if (res.success) {
-        toast.success(res.message || "OTP requested! Please ask admin for your code.");
+        toast.success(res.message || t.common.auth.otpRequested);
         // If registering, we know they are a new user. 
         if (mode === "register") {
           setIsNewUserFromContact(true); // Reusing this state to ensure they enter a new password
@@ -179,10 +179,10 @@ function LoginForm() {
         setStep(2);
         setCountdown(60);
       } else {
-        toast.error(res.error || "Failed to generate OTP");
+        toast.error(res.error || t.common.auth.otpGenerateFailed);
       }
     } catch (err) {
-      toast.error("Something went wrong");
+      toast.error(t.common.auth.somethingWentWrong);
     } finally {
       setLoading(false);
     }
@@ -193,11 +193,11 @@ function LoginForm() {
     if (!otp || otp.length < 6) return;
     if (isNewUserFromContact || mode === "register") {
       if (!password || password.length < 6) {
-        toast.error("Password minimal 6 karakter");
+        toast.error(t.common.auth.passwordMinLength);
         return;
       }
       if (password !== confirmNewPassword) {
-        toast.error("Konfirmasi password tidak cocok");
+        toast.error(t.common.auth.confirmPasswordMismatch);
         return;
       }
     }
@@ -206,14 +206,14 @@ function LoginForm() {
     try {
       const res = await verifyOTPAndLogin(email, otp, isNewUserFromContact ? password : undefined);
       if (res.success) {
-        toast.success("Verified successfully!");
+        toast.success(t.common.auth.verifiedSuccess);
         router.push(callbackUrl);
         router.refresh();
       } else {
-        toast.error(res.error || "Invalid OTP");
+        toast.error(res.error || t.common.auth.invalidOtp);
       }
     } catch (err) {
-      toast.error("Verification failed");
+      toast.error(t.common.auth.verificationFailed);
     } finally {
       setLoading(false);
     }
@@ -226,14 +226,14 @@ function LoginForm() {
     try {
       const res = await verifyTOTPCode(totp2faUserId, otp);
       if (res.success) {
-        toast.success("Verified successfully!");
+        toast.success(t.common.auth.verifiedSuccess);
         router.push(callbackUrl);
         router.refresh();
       } else {
-        toast.error(res.error || "Invalid authenticator code");
+        toast.error(res.error || t.common.auth.invalidAuthenticatorCode);
       }
     } catch (err) {
-      toast.error("Failed to verify code");
+      toast.error(t.common.auth.verifyCodeFailed);
     } finally {
       setLoading(false);
     }
@@ -247,15 +247,15 @@ function LoginForm() {
     try {
       const res = await forgotPassword(email);
       if (res.success) {
-        toast.success(res.message || "Reset request sent! Please ask admin for your code.");
+        toast.success(res.message || t.common.auth.resetRequestSent);
         setForgotEligible(false);
         setStep(2);
         setCountdown(60);
       } else {
-        toast.error(res.error || "Failed to process reset request");
+        toast.error(res.error || t.common.auth.resetRequestFailed);
       }
     } catch (err) {
-      toast.error("Something went wrong");
+      toast.error(t.common.auth.somethingWentWrong);
     } finally {
       setLoading(false);
     }
@@ -269,22 +269,22 @@ function LoginForm() {
     try {
       const res = await verifyResetOTP(email, otp);
       if (res.success) {
-        toast.success("OTP terverifikasi! Silakan masukkan password baru.");
+        toast.success(t.common.auth.resetOtpVerified);
         setForgotEligible(true);
       } else {
-        toast.error(res.error || "Kode OTP tidak valid atau sudah kadaluarsa");
+        toast.error(res.error || t.common.auth.resetOtpInvalid);
       }
     } catch (err) {
-      toast.error("Gagal memverifikasi OTP");
+      toast.error(t.common.auth.resetOtpVerifyFailed);
     } finally {
       setLoading(false);
     }
   };
 
   // Verify Google account eligibility for password reset
-  const handleGoogleResetSuccess = async (credentialResponse: any) => {
+  const handleGoogleResetSuccess = async (credentialResponse: CredentialResponse) => {
     if (!credentialResponse.credential) {
-      toast.error("Google authentication failed");
+      toast.error(t.common.auth.googleAuthFailed);
       return;
     }
     setLoading(true);
@@ -295,12 +295,12 @@ function LoginForm() {
         setOtp(res.resetToken);
         setForgotEligible(true);
         setStep(2);
-        toast.success("Akun Google terverifikasi! Silakan masukkan password baru.");
+        toast.success(t.common.auth.googleResetVerified);
       } else {
-        toast.error(res.error || "Akun Google tidak memenuhi syarat untuk reset password");
+        toast.error(res.error || t.common.auth.googleResetIneligible);
       }
     } catch (err) {
-      toast.error("Gagal memverifikasi akun Google");
+      toast.error(t.common.auth.googleResetVerifyFailed);
     } finally {
       setLoading(false);
     }
@@ -311,14 +311,14 @@ function LoginForm() {
     e.preventDefault();
     if (!otp || !password || !confirmNewPassword) return;
     if (password !== confirmNewPassword) {
-      toast.error("Konfirmasi password baru tidak cocok");
+      toast.error(t.common.auth.confirmPasswordMismatch);
       return;
     }
     setLoading(true);
     try {
       const res = await resetPassword(email, otp, password);
       if (res.success) {
-        toast.success("Password reset successful! You can now login.");
+        toast.success(t.common.auth.passwordResetSuccess);
         setMode("password");
         setStep(1);
         setForgotEligible(false);
@@ -326,10 +326,10 @@ function LoginForm() {
         setConfirmNewPassword("");
         setOtp("");
       } else {
-        toast.error(res.error || "Reset failed");
+        toast.error(res.error || t.common.auth.resetFailed);
       }
     } catch (err) {
-      toast.error("Reset failed");
+      toast.error(t.common.auth.resetFailed);
     } finally {
       setLoading(false);
     }
@@ -341,13 +341,13 @@ function LoginForm() {
     try {
       const res = mode === "forgot" ? await forgotPassword(email) : await sendVerificationOTP(email);
       if (res.success) {
-        toast.success(res.message || "Kode baru berhasil dikirim, silahkan minta ke admin");
+        toast.success(res.message || t.common.auth.resendCodeSent);
         setCountdown(60);
       } else {
-        toast.error(res.error || "Gagal menggenerate ulang kode");
+        toast.error(res.error || t.common.auth.resendCodeGenerateFailed);
       }
     } catch (err) {
-      toast.error("Gagal mengirim ulang kode");
+      toast.error(t.common.auth.resendCodeFailed);
     } finally {
       setLoading(false);
     }
@@ -358,7 +358,7 @@ function LoginForm() {
     try {
       const res = await sendVerificationOTP(email);
       if (res.success) {
-        toast.success("OTP requested from admin!");
+        toast.success(t.common.auth.adminOtpRequested);
         setIsAdminOtpRequested(true);
         setMfaSubStep("admin-otp");
         setCountdown(60);
@@ -383,16 +383,16 @@ function LoginForm() {
 
       const dismissResult = await response.json();
       if (!response.ok || !dismissResult.success) {
-        toast.error(dismissResult.error || "Failed to save reminder preference");
+        toast.error(dismissResult.error || t.common.auth.mfaDismissFailed);
         return;
       }
 
       setShowMfaPrompt(false);
-      toast.success("Welcome back!");
+      toast.success(t.common.auth.welcomeBack);
       router.push(callbackUrl);
       router.refresh();
     } catch (error) {
-      toast.error("Failed to skip MFA reminder");
+      toast.error(t.common.auth.mfaSkipFailed);
     } finally {
       setLoading(false);
     }
@@ -434,17 +434,17 @@ function LoginForm() {
             {mode === "passkey-2fa" && <ShieldCheck className="h-8 w-8 text-primary animate-pulse" />}
           </div>
           <h1 className="text-3xl font-extrabold tracking-tight">
-            {mode === "forgot" ? "Reset Password" : mode === "passkey-2fa" ? "Verification" : mode === "register" ? "Create Account" : "Welcome Back"}
+            {mode === "forgot" ? t.common.auth.resetPasswordTitle : mode === "passkey-2fa" ? t.common.auth.verificationTitle : mode === "register" ? t.common.auth.createAccountTitle : t.common.auth.welcomeBackTitle}
           </h1>
           <p className="text-muted-foreground text-sm">
-             {mode === "otp" && (step === 1 ? "Sign in with a one-time code." : "Confirm code sent to you.")}
-             {mode === "register" && (step === 1 ? "Enter your email to request an admin OTP." : "Enter the OTP from admin and set your password.")}
-             {mode === "password" && "Enter your credentials to continue."}
-             {mode === "forgot" && (step === 1 ? "Enter your email for the reset code." : "Enter code and new password.")}
+             {mode === "otp" && (step === 1 ? t.common.auth.otpSubtitle : t.common.auth.otpVerifySubtitle)}
+             {mode === "register" && (step === 1 ? t.common.auth.registerSubtitle : t.common.auth.registerVerifySubtitle)}
+             {mode === "password" && t.common.auth.passwordSubtitle}
+             {mode === "forgot" && (step === 1 ? t.common.auth.forgotSubtitle : t.common.auth.forgotVerifySubtitle)}
              {mode === "passkey-2fa" && (
-                mfaSubStep === "choice" ? "Choose how you want to verify your identity." : 
-                mfaSubStep === "totp" ? "Enter the code from your authenticator app." :
-                "Contact admin to get your verification code."
+                mfaSubStep === "choice" ? t.common.auth.mfaChoiceSubtitle : 
+                mfaSubStep === "totp" ? t.common.auth.mfaTotpSubtitle :
+                t.common.auth.mfaAdminOtpSubtitle
              )}
           </p>
         </div>
@@ -493,7 +493,7 @@ function LoginForm() {
                   <div className="space-y-2.5">
                     <div className="relative flex py-1 items-center">
                       <div className="flex-grow border-t border-muted"></div>
-                      <span className="flex-shrink mx-3 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">atau verifikasi dengan</span>
+                      <span className="flex-shrink mx-3 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">{t.common.auth.orVerifyWith}</span>
                       <div className="flex-grow border-t border-muted"></div>
                     </div>
                     {process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID && (
@@ -501,7 +501,7 @@ function LoginForm() {
                         <GoogleOAuthProvider clientId={process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID}>
                           <GoogleLogin
                             onSuccess={handleGoogleResetSuccess}
-                            onError={() => toast.error("Google verification failed")}
+                            onError={() => toast.error(t.common.auth.googleVerifyFailed)}
                             theme="outline"
                             size="large"
                             text="continue_with"
@@ -518,20 +518,20 @@ function LoginForm() {
                       className="w-full h-12 rounded-xl text-xs font-bold border-primary/20 text-primary hover:bg-primary/5"
                       disabled={loading}
                     >
-                      <Fingerprint className="mr-2 h-4 w-4" /> Verify with Passkey instead
+                      <Fingerprint className="mr-2 h-4 w-4" /> {t.common.auth.verifyWithPasskey}
                     </Button>
                   </div>
                 )}
                 
                 {mode === "password" && (
                   <div className="text-center mt-2">
-                    <p className="text-xs text-muted-foreground">Belum punya akun? <button type="button" onClick={() => { setMode("register"); setStep(1); }} className="text-primary hover:underline font-bold">Daftar</button></p>
+                    <p className="text-xs text-muted-foreground">{t.common.auth.noAccount} <button type="button" onClick={() => { setMode("register"); setStep(1); }} className="text-primary hover:underline font-bold">{t.common.auth.register}</button></p>
                   </div>
                 )}
                 
                 {mode === "register" && (
                   <div className="text-center mt-2">
-                    <p className="text-xs text-muted-foreground">Sudah punya akun? <button type="button" onClick={() => { setMode("password"); setStep(1); }} className="text-primary hover:underline font-bold">Masuk</button></p>
+                    <p className="text-xs text-muted-foreground">{t.common.auth.hasAccount} <button type="button" onClick={() => { setMode("password"); setStep(1); }} className="text-primary hover:underline font-bold">{t.common.auth.signIn}</button></p>
                   </div>
                 )}
 
@@ -540,7 +540,7 @@ function LoginForm() {
                     <div className="w-full border-t border-muted" />
                   </div>
                   <div className="relative flex justify-center text-xs uppercase">
-                    <span className="bg-card px-2 text-muted-foreground font-semibold">Or continue with</span>
+                    <span className="bg-card px-2 text-muted-foreground font-semibold">{t.common.auth.orContinueWith}</span>
                   </div>
                 </div>
 
@@ -548,7 +548,7 @@ function LoginForm() {
                   <GoogleOAuthProvider clientId={process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || "510065617704-ahj3vvslkfh3jqlq0dds04mdmjsk6hvm.apps.googleusercontent.com"}>
                     <GoogleLogin
                       onSuccess={handleGoogleSuccess}
-                      onError={() => toast.error("Google Sign-In failed or cancelled")}
+                      onError={() => toast.error(t.common.auth.googleSignInCancelled)}
                       shape="pill"
                       size="large"
                       width="100%"
@@ -576,8 +576,8 @@ function LoginForm() {
                           <Smartphone className="h-6 w-6" />
                         </div>
                         <div className="text-left">
-                          <p className="font-bold">Authenticator App</p>
-                          <p className="text-[10px] text-muted-foreground">Google, Microsoft, etc.</p>
+                          <p className="font-bold">{t.common.auth.authenticatorApp}</p>
+                          <p className="text-[10px] text-muted-foreground">{t.common.auth.authenticatorAppDesc}</p>
                         </div>
                       </div>
                       <ChevronRight className="h-5 w-5 text-muted-foreground group-hover:translate-x-1 transition-transform" />
@@ -592,8 +592,8 @@ function LoginForm() {
                           <Mail className="h-6 w-6" />
                         </div>
                         <div className="text-left">
-                          <p className="font-bold">OTP to Admin</p>
-                          <p className="text-[10px] text-muted-foreground">Ask support for a code</p>
+                          <p className="font-bold">{t.common.auth.otpToAdmin}</p>
+                          <p className="text-[10px] text-muted-foreground">{t.common.auth.otpToAdminDesc}</p>
                         </div>
                       </div>
                       <ChevronRight className="h-5 w-5 text-muted-foreground group-hover:translate-x-1 transition-transform" />
@@ -608,8 +608,8 @@ function LoginForm() {
                           <Fingerprint className="h-6 w-6" />
                         </div>
                         <div className="text-left">
-                          <p className="font-bold">Passkey</p>
-                          <p className="text-[10px] text-muted-foreground">Biometric / Security Key</p>
+                          <p className="font-bold">{t.common.auth.passkey}</p>
+                          <p className="text-[10px] text-muted-foreground">{t.common.auth.passkeyDesc}</p>
                         </div>
                       </div>
                       <ChevronRight className="h-5 w-5 text-muted-foreground group-hover:translate-x-1 transition-transform" />
@@ -620,7 +620,7 @@ function LoginForm() {
                       onClick={() => { setMode("password"); setStep(1); }} 
                       className="w-full text-[10px] font-bold text-muted-foreground mt-4"
                     >
-                      <ArrowLeft className="h-3 w-3 mr-1" /> Logout and try again
+                      <ArrowLeft className="h-3 w-3 mr-1" /> {t.common.auth.logoutAndRetry}
                     </Button>
                   </div>
                 )}
@@ -629,7 +629,7 @@ function LoginForm() {
                 {mfaSubStep === "totp" && (
                    <div className="space-y-6 animate-in zoom-in-95 duration-200">
                       <div className="space-y-4">
-                        <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground ml-1">6-Digit Code</label>
+                        <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground ml-1">{t.common.auth.sixDigitCode}</label>
                         <Input 
                           type="text" 
                           maxLength={6} 
@@ -645,14 +645,14 @@ function LoginForm() {
                           disabled={loading || otp.length < 6}
                           className="w-full h-12 rounded-xl font-bold bg-emerald-600 hover:bg-emerald-700 shadow-lg shadow-emerald-500/20"
                         >
-                          {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ShieldCheck className="mr-2 h-4 w-4" />} Verify Code
+                          {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ShieldCheck className="mr-2 h-4 w-4" />} {t.common.auth.verifyCode}
                         </Button>
                       </div>
                       <button 
                         onClick={() => { setMfaSubStep("choice"); setOtp(""); }}
                         className="w-full text-xs font-bold text-primary hover:underline flex items-center justify-center"
                       >
-                         <ArrowLeft className="h-3 w-3 mr-1" /> Choose different method
+                         <ArrowLeft className="h-3 w-3 mr-1" /> {t.common.auth.chooseDifferentMethod}
                       </button>
                    </div>
                 )}
@@ -661,7 +661,7 @@ function LoginForm() {
                 {mfaSubStep === "admin-otp" && (
                    <div className="space-y-6 animate-in zoom-in-95 duration-200">
                       <div className="space-y-4 text-center">
-                        <p className="text-[10px] font-bold text-amber-600 uppercase tracking-widest">Waiting for Admin Code</p>
+                        <p className="text-[10px] font-bold text-amber-600 uppercase tracking-widest">{t.common.auth.waitingAdminCode}</p>
                         <Input 
                           type="text" 
                           maxLength={6} 
@@ -677,7 +677,7 @@ function LoginForm() {
                           disabled={loading || otp.length < 6}
                           className="w-full h-12 rounded-xl font-bold bg-amber-600 hover:bg-amber-700 shadow-lg shadow-amber-500/20"
                         >
-                          {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ShieldCheck className="mr-2 h-4 w-4" />} Login with Admin OTP
+                          {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ShieldCheck className="mr-2 h-4 w-4" />} {t.common.auth.loginWithAdminOtp}
                         </Button>
                         
                         <div className="pt-2">
@@ -686,7 +686,7 @@ function LoginForm() {
                              disabled={countdown > 0} 
                              className="text-xs text-muted-foreground hover:text-foreground disabled:opacity-50"
                            >
-                             {countdown > 0 ? `Resend request in ${countdown}s` : "Didn't get code? Resend request"}
+                             {countdown > 0 ? t.common.auth.resendRequestIn.replace("{seconds}", String(countdown)) : t.common.auth.resendRequest}
                            </button>
                         </div>
                       </div>
@@ -694,7 +694,7 @@ function LoginForm() {
                         onClick={() => { setMfaSubStep("choice"); setOtp(""); }}
                         className="w-full text-xs font-bold text-primary hover:underline flex items-center justify-center"
                       >
-                         <ArrowLeft className="h-3 w-3 mr-1" /> Choose different method
+                         <ArrowLeft className="h-3 w-3 mr-1" /> {t.common.auth.chooseDifferentMethod}
                       </button>
                    </div>
                 )}
@@ -705,9 +705,9 @@ function LoginForm() {
                 {!(mode === "forgot" && forgotEligible) && (
                   <div className="space-y-2">
                     <div className="flex justify-between items-center ml-1">
-                      <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Verification Code</label>
+                      <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">{t.common.auth.verificationCode}</label>
                       <button type="button" onClick={() => { setStep(1); setForgotEligible(false); }} className="text-[10px] text-primary hover:underline flex items-center font-bold">
-                        <ArrowLeft className="mr-1 h-3 w-3" /> Change Email
+                        <ArrowLeft className="mr-1 h-3 w-3" /> {t.common.auth.changeEmail}
                       </button>
                     </div>
                     <Input type="text" maxLength={6} value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))} required className="rounded-xl h-12 text-center text-2xl tracking-[0.5em] font-mono bg-muted/30 focus:bg-background border-muted" disabled={loading} autoFocus />
@@ -716,7 +716,7 @@ function LoginForm() {
     
                 {((mode === "forgot" && forgotEligible) || mode === "register" || (mode === "otp" && isNewUserFromContact)) && (
                    <div className="space-y-2">
-                      <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground ml-1">{mode === "forgot" ? "New Password" : "Set Password"}</label>
+                      <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground ml-1">{mode === "forgot" ? t.common.auth.newPassword : t.common.auth.setPassword}</label>
                       <div className="relative">
                         <Input
                           type={showNewPassword ? "text" : "password"}
@@ -739,7 +739,7 @@ function LoginForm() {
     
                 {((mode === "forgot" && forgotEligible) || mode === "register" || (mode === "otp" && isNewUserFromContact)) && (
                    <div className="space-y-2">
-                      <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground ml-1">Confirm {mode === "forgot" ? "New Password" : "Password"}</label>
+                      <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground ml-1">{mode === "forgot" ? t.common.auth.confirmNewPassword : t.common.auth.confirmPassword}</label>
                       <div className="relative">
                         <Input
                           type={showConfirmNewPassword ? "text" : "password"}
@@ -758,19 +758,19 @@ function LoginForm() {
                         </button>
                       </div>
                       {confirmNewPassword && password !== confirmNewPassword && (
-                        <p className="text-[10px] text-red-500 ml-1">Konfirmasi password belum sama</p>
+                        <p className="text-[10px] text-red-500 ml-1">{t.common.auth.confirmPasswordMismatch}</p>
                       )}
                    </div>
                 )}
     
                 <Button type="submit" className="w-full h-12 rounded-xl text-base font-bold shadow-lg shadow-primary/20" disabled={loading || (!(mode === "forgot" && forgotEligible) && otp.length < 6)}>
-                  {loading ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : (mode === "forgot" ? (forgotEligible ? "Reset & Update" : "Verify OTP") : mode === "register" || isNewUserFromContact ? "Register & Login" : "Verify & Login")}
+                  {loading ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : (mode === "forgot" ? (forgotEligible ? t.common.auth.resetAndUpdate : t.common.auth.verifyOtp) : mode === "register" || isNewUserFromContact ? t.common.auth.registerAndLogin : t.common.auth.verifyAndLogin)}
                 </Button>
                 
                 {!(mode === "forgot" && forgotEligible) && (
                   <div className="text-center">
                     <button type="button" onClick={handleResendCode} disabled={countdown > 0 || loading} className="text-xs text-muted-foreground hover:text-primary transition-colors disabled:opacity-50 font-medium">
-                      {countdown > 0 ? `Resend code in ${countdown}s` : "Didn't get a code? Resend"}
+                      {countdown > 0 ? t.common.auth.resendCodeIn.replace("{seconds}", String(countdown)) : t.common.auth.resendCode}
                     </button>
                   </div>
                 )}
