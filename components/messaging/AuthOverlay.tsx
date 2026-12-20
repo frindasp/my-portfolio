@@ -8,8 +8,10 @@ import { toast } from "sonner";
 import { ShieldCheck, Loader2, ArrowRight } from "lucide-react";
 import { useMessagingStore } from "@/store/use-messaging-store";
 import { useRouter } from "next/navigation";
+import { useTranslation } from "@/hooks/use-translation";
 
 export default function AuthOverlay({ onCancel }: { onCancel?: () => void }) {
+  const { t } = useTranslation();
   const [step, setStep] = useState<"email" | "otp" | "password">("email");
   const [email, setEmailState] = useState("");
   const [otp, setOtp] = useState("");
@@ -150,7 +152,7 @@ export default function AuthOverlay({ onCancel }: { onCancel?: () => void }) {
             onChange={(e) => setOtp(e.target.value)}
           />
           <Button onClick={handleVerifyOTP} className="w-full" disabled={loading}>
-            {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : "Verify Code"}
+            {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : t.common.auth.verify}
           </Button>
           <Button variant="link" className="mt-4 text-xs" onClick={() => setStep("email")}>
             Change Email
