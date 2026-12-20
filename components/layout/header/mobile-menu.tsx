@@ -20,13 +20,6 @@ export function MobileMenu({ user }: Props) {
   const [isOpen, setIsOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
 
-  const labelMap: Record<string, string> = {
-    "/": t.common.nav.home,
-    "/about": t.common.nav.about,
-    "/experience": t.common.nav.experience,
-    "/portfolio": t.common.nav.portfolio,
-  };
-
   const handleLogout = () => {
     startTransition(async () => {
       try {
@@ -59,7 +52,7 @@ export function MobileMenu({ user }: Props) {
                 href={item.href}
                 className="text-2xl font-bold"
                 onClick={() => setIsOpen(false)}>
-                {labelMap[item.href] || item.label}
+                {t.common.nav[item.key]}
               </Link>
             ))}
             <div className="pt-8 border-t">

@@ -1,26 +1,12 @@
 import type { Metadata } from "next";
-import localFont from "next/font/local";
-import { Outfit } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { HeaderIndex } from "@/components/layout/header";
+import { Footer } from "@/components/layout/footer";
 import { Toaster } from "@/components/ui/sonner";
 import { FloatingLiveChat } from "@/components/messaging/floating-live-chat";
 import { ActionDock } from "@/components/layout/action-dock";
 import { QueryProvider } from "@/components/providers/query-provider";
-
-const geistSans = localFont({
-  src: "./fonts/GeistVF.woff",
-  variable: "--font-geist-sans",
-  weight: "100 900",
-});
-const geistMono = localFont({
-  src: "./fonts/GeistMonoVF.woff",
-  variable: "--font-geist-mono",
-  weight: "100 900",
-});
-
-const outfit = Outfit({ subsets: ["latin"], variable: "--font-outfit" });
 
 // export const metadata: Metadata = {
 //   title: "Create Next App",
@@ -45,35 +31,40 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <ThemeProvider
-        attribute={"class"}
-        defaultTheme="system"
-        enableSystem
-        disableTransitionOnChange
-        themes={[
-          "light",
-          "dark",
-          "system",
-          "liquid-glass-light",
-          "liquid-glass-dark",
-          "liquid-glass-system",
-          "neo-brutalism-light",
-          "neo-brutalism-dark",
-          "neo-brutalism-system",
-        ]}>
-        <body
-          className={`${geistSans.variable} ${geistMono.variable} ${outfit.variable} antialiased`}>
-            <QueryProvider>
+      <head>
+        {/* Satoshi stays on Fontshare's CDN: its licence forbids shipping the files in a public repo. */}
+        <link rel="preconnect" href="https://cdn.fontshare.com" crossOrigin="anonymous" />
+        <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@1,2&display=swap" />
+      </head>
+      <body className="flex min-h-dvh flex-col antialiased">
+        <ThemeProvider
+          attribute={"class"}
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+          themes={[
+            "light",
+            "dark",
+            "system",
+            "liquid-glass-light",
+            "liquid-glass-dark",
+            "liquid-glass-system",
+            "neo-brutalism-light",
+            "neo-brutalism-dark",
+            "neo-brutalism-system",
+          ]}>
+          <QueryProvider>
             <HeaderIndex />
-            <main className="container mx-auto px-4 py-6 lg:px-24 has-[[data-full-bleed]]:max-w-none has-[[data-full-bleed]]:p-0">
+            <main className="container mx-auto flex-1 px-4 py-6 lg:px-24 has-[[data-full-bleed]]:max-w-none has-[[data-full-bleed]]:p-0">
               {children}
             </main>
+            <Footer />
             <FloatingLiveChat />
             <ActionDock />
             <Toaster position="bottom-left" />
           </QueryProvider>
-        </body>
-      </ThemeProvider>
+        </ThemeProvider>
+      </body>
     </html>
   );
 }

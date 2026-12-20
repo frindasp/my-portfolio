@@ -6,22 +6,16 @@ import { useTranslation } from "@/hooks/use-translation";
 
 export function DesktopNav() {
   const { t } = useTranslation();
-  const labelMap: Record<string, string> = {
-    "/": t.common.nav.home,
-    "/about": t.common.nav.about,
-    "/experience": t.common.nav.experience,
-    "/portfolio": t.common.nav.portfolio,
-  };
 
   return (
     <nav className="hidden lg:block items-center">
-      <ul className="flex items-center space-x-6 text-sm font-medium">
+      <ul className="flex items-center gap-8 text-[15px] font-medium xl:gap-14">
         {navItems.map((item) => (
           <li key={item.href}>
             <Link
               href={item.href}
-              className="text-muted-foreground hover:text-foreground transition-colors">
-              {labelMap[item.href] || item.label}
+              className="text-foreground/85 hover:text-foreground transition-colors">
+              {t.common.nav[item.key]}
             </Link>
           </li>
         ))}

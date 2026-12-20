@@ -9,7 +9,6 @@ export default {
         "&:where(.liquid-glass-dark, .liquid-glass-dark *)",
         "&:where(.neo-brutalism-dark, .neo-brutalism-dark *)",
       ],
-        "class"
     ],
     content: [
     "./pages/**/*.{js,ts,jsx,tsx,mdx}",
@@ -17,6 +16,10 @@ export default {
     "./app/**/*.{js,ts,jsx,tsx,mdx}",
   ],
   theme: {
+  	fontFamily: {
+  		sans: ["Satoshi", "Arial", "Helvetica", "sans-serif"],
+  		mono: ["Satoshi", "Arial", "Helvetica", "sans-serif"]
+  	},
   	extend: {
   		colors: {
   			background: 'hsl(var(--background))',

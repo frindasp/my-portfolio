@@ -1,42 +1,31 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, Check, ChevronLeft, ChevronRight, Mail, MousePointer2, Sparkle } from "lucide-react";
+import { ArrowRight, Check, ChevronLeft, ChevronRight, MousePointer2, Sparkle } from "lucide-react";
 import type { AboutData, Portfolio } from "@/lib/types";
-import { cn } from "@/lib/utils";
-import { navItems } from "@/components/layout/header/nav-items";
+import { cn, getJson, shortName } from "@/lib/utils";
 import { FloorPlan, RoomScene } from "./room-scene";
 
 const wrap = "mx-auto w-full max-w-[1376px] px-6";
 const primaryBtn =
   "inline-flex items-center justify-center rounded-full bg-gradient-to-b from-[#9184fa] to-[#6f5ee6] font-medium text-white shadow-[0_6px_28px_rgba(111,94,230,.45)] transition hover:brightness-110";
 const ghostBtn =
-  "inline-flex items-center justify-center gap-2 rounded-full bg-white/10 font-medium text-white transition hover:bg-white/20";
-const textLink = "inline-flex items-center gap-1.5 font-medium text-white transition hover:text-[#a99dff]";
+  "inline-flex items-center justify-center gap-2 rounded-full bg-foreground/10 font-medium transition hover:bg-foreground/20";
+const accent = "text-[#6a55e0] dark:text-[#a99dff]";
+const textLink = "inline-flex items-center gap-1.5 font-medium transition hover:text-[#8b7cf6]";
 const h2 = "text-[32px] font-medium leading-[1.2] tracking-tight md:text-[44px]";
-const muted = "text-[#a5a3af]";
+const muted = "text-muted-foreground";
 
 const tools = ["SketchUp", "V-Ray", "Enscape", "D5 Render", "AutoCAD", "Photoshop"];
 
 const workflow = ["Full workflow", "Explore concepts", "Visualize", "Document & build"];
 
-const interests = ["Residential interior", "Workplace interior", "3D visualization", "Job opportunity"];
-
 const swatches = [
   "#c8a27c", "#8d6a4c", "#e6ddd0", "#5c6656", "#b5653f", "#d8d4cd",
   "#3d3f45", "#a9b3ad", "#7d4434", "#cbb994", "#68737d", "#efe9df",
 ];
-
-async function getJson<T>(url: string): Promise<T> {
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`Failed to fetch ${url}`);
-  return res.json();
-}
-
-/** "Ministry Long Name (ABC)" -> "ABC" */
-const shortName = (company: string) => company.match(/\(([^)]+)\)/)?.[1] ?? company;
 
 function Cover({ portfolio, index }: { portfolio?: Portfolio; index: number }) {
   const url = portfolio?.images.find((img) => img.isLogo)?.url ?? portfolio?.images[0]?.url;
@@ -76,7 +65,7 @@ export function HomeContent() {
   const companies = experiences.filter((e) => e.type !== "Pekerja Lepas");
 
   return (
-    <div data-full-bleed className="dark overflow-x-clip bg-[#09090b] font-[family-name:var(--font-outfit)] text-white">
+    <div data-full-bleed className="overflow-x-clip">
       <Hero
         current={current && shortName(current.company)}
         location={location}
@@ -93,20 +82,20 @@ export function HomeContent() {
       <section className={cn(wrap, "py-32 text-center md:py-52")}>
         <p className="text-2xl font-light leading-[1.5] md:text-[36px]">
           Rooms are lived in. Drawings aren&apos;t.
-          <span className="block text-[#85838f]">What we design should feel right on both.</span>
+          <span className="block text-muted-foreground">What we design should feel right on both.</span>
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-8 text-base">
-          <Link href="/about" className={cn(textLink, "text-[#b3a8ff]")}>My story <ArrowRight className="h-4 w-4" /></Link>
+          <Link href="/about" className={cn(textLink, accent)}>My story <ArrowRight className="h-4 w-4" /></Link>
           <Link href="/experience" className={textLink}>Where I&apos;ve worked <ArrowRight className="h-4 w-4" /></Link>
         </div>
       </section>
 
-      <section className="bg-[radial-gradient(45%_55%_at_35%_105%,rgba(190,140,200,.65),transparent),radial-gradient(45%_60%_at_72%_105%,rgba(70,90,190,.75),transparent),radial-gradient(60%_95%_at_50%_105%,#4a27a8,transparent)] bg-no-repeat px-6 pb-32 pt-24 text-center">
+      <section className="bg-[radial-gradient(45%_55%_at_35%_105%,rgba(244,190,225,.8),transparent),radial-gradient(45%_60%_at_72%_105%,rgba(150,175,255,.8),transparent),radial-gradient(60%_95%_at_50%_105%,#c9bbff,transparent)] bg-no-repeat px-6 dark:bg-[radial-gradient(45%_55%_at_35%_105%,rgba(190,140,200,.65),transparent),radial-gradient(45%_60%_at_72%_105%,rgba(70,90,190,.75),transparent),radial-gradient(60%_95%_at_50%_105%,#4a27a8,transparent)] pb-32 pt-24 text-center">
         <Monogram className="h-[84px] w-[84px] rotate-[20deg] rounded-[20px] text-[44px] shadow-[0_0_60px_rgba(110,90,255,.7)]" />
         <h2 className="mt-8 text-[44px] font-medium leading-[1.14] tracking-tight md:text-[72px]">
           Pick your<br />starting point.
         </h2>
-        <p className="mx-auto mt-6 max-w-[640px] text-lg leading-relaxed text-white/70 md:text-xl">
+        <p className="mx-auto mt-6 max-w-[640px] text-lg leading-relaxed text-foreground/70 md:text-xl">
           Browse the finished projects, or tell me about the space you want to change.
         </p>
         <div className="mt-10 flex flex-wrap justify-center gap-4 text-lg">
@@ -114,8 +103,6 @@ export function HomeContent() {
           <a href={`mailto:${email}`} className={cn(ghostBtn, "h-16 px-9")}>Email Me</a>
         </div>
       </section>
-
-      <Footer portfolios={portfolios} companies={companies} email={email} />
     </div>
   );
 }
@@ -142,16 +129,16 @@ function Hero({
   ];
 
   return (
-    <section className="bg-[radial-gradient(65%_420px_at_50%_0,#211d3d,transparent)] pb-24 pt-28">
+    <section className="bg-[radial-gradient(65%_420px_at_50%_0,#e6e1ff,transparent)] pb-24 pt-28 dark:bg-[radial-gradient(65%_420px_at_50%_0,#211d3d,transparent)]">
       <div className={cn(wrap, "text-center")}>
-        <p className="flex flex-wrap items-center justify-center gap-2 text-sm text-white/80">
+        <p className="flex flex-wrap items-center justify-center gap-2 text-sm text-foreground/80">
           <Sparkle className="h-3 w-3 fill-current" />
           {current ? `Now at ${current}` : "Interior Designer"} ·
-          <Link href="/experience" className="inline-flex items-center gap-1 text-[#a99dff] hover:text-white">
+          <Link href="/experience" className={cn(accent, "inline-flex items-center gap-1 hover:underline")}>
             See experience <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </p>
-        <h1 className="mt-7 bg-gradient-to-b from-white to-[#c9c7d6] bg-clip-text pb-2 text-[44px] font-medium leading-[1.1] tracking-tight text-transparent md:text-[72px]">
+        <h1 className="mt-7 bg-gradient-to-b from-foreground to-foreground/75 bg-clip-text pb-2 text-[44px] font-medium leading-[1.1] tracking-tight text-transparent md:text-[72px]">
           Your Space. Reimagined.
         </h1>
         <p className={cn(muted, "mx-auto mt-4 max-w-[680px] text-lg leading-relaxed md:text-xl")}>
@@ -161,7 +148,7 @@ function Hero({
           <Link href="/portfolio" className={cn(primaryBtn, "h-[50px] px-7")}>View Portfolio</Link>
           <Link href="/about" className={cn(ghostBtn, "h-[50px] px-7")}>About Me <ArrowRight className="h-4 w-4" /></Link>
         </div>
-        <p className="mt-5 text-sm text-[#8d8b97]">{location} · Interior design · Architecture</p>
+        <p className="mt-5 text-sm text-muted-foreground">{location} · Interior design · Architecture</p>
       </div>
 
       <div className={cn(wrap, "mt-16")}>
@@ -172,8 +159,8 @@ function Hero({
           <div className="absolute inset-0 bg-gradient-to-b from-white via-white/40 to-transparent motion-safe:animate-[home-reveal_3s_ease-out_.4s_forwards] motion-reduce:hidden" />
         </div>
 
-        <ul className="mt-8 flex flex-wrap justify-center gap-x-7 gap-y-2 text-sm font-medium text-white/80">
-          <li className="font-normal text-[#85838f]">Works with</li>
+        <ul className="mt-8 flex flex-wrap justify-center gap-x-7 gap-y-2 text-sm font-medium text-foreground/80">
+          <li className="font-normal text-muted-foreground">Works with</li>
           {tools.map((tool) => <li key={tool}>{tool}</li>)}
         </ul>
 
@@ -181,7 +168,7 @@ function Hero({
           <dl className="flex gap-10 md:gap-14">
             {stats.map(([value, label]) => (
               <div key={label} className="flex flex-col-reverse justify-end gap-1">
-                <dt className="text-[13px] text-[#85838f]">{label}</dt>
+                <dt className="text-[13px] text-muted-foreground">{label}</dt>
                 <dd className="text-[28px] font-medium leading-none">{value}</dd>
               </div>
             ))}
@@ -190,7 +177,7 @@ function Hero({
             <div className="max-w-full overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_12%,#000_88%,transparent)] lg:w-[680px]">
               <div className="flex w-max motion-safe:animate-[home-marquee_28s_linear_infinite]">
                 {[0, 1].map((copy) => (
-                  <ul key={copy} aria-hidden={copy === 1} className="flex shrink-0 gap-12 pr-12 text-lg font-semibold text-white/60">
+                  <ul key={copy} aria-hidden={copy === 1} className="flex shrink-0 gap-12 pr-12 text-lg font-semibold text-foreground/60">
                     {companies.map((name) => <li key={name} className="whitespace-nowrap">{name}</li>)}
                   </ul>
                 ))}
@@ -207,7 +194,7 @@ function Workflow({ portfolios }: { portfolios: Portfolio[] }) {
   const [tab, setTab] = useState(0);
   const card = (step: number) =>
     cn(
-      "overflow-hidden rounded-[20px] border border-white/[.07] transition-opacity duration-300",
+      "overflow-hidden rounded-[20px] border transition-opacity duration-300",
       tab !== 0 && tab !== step && "opacity-35",
     );
 
@@ -229,7 +216,7 @@ function Workflow({ portfolios }: { portfolios: Portfolio[] }) {
               onClick={() => setTab(i)}
               className={cn(
                 "whitespace-nowrap border-b-2 pb-3 transition-colors",
-                tab === i ? "border-[#a99dff] text-white" : "border-transparent text-[#85838f] hover:text-white",
+                tab === i ? "border-[#8b7cf6]" : "border-transparent text-muted-foreground hover:text-foreground",
               )}>
               {label}
             </button>
@@ -238,9 +225,9 @@ function Workflow({ portfolios }: { portfolios: Portfolio[] }) {
       </div>
 
       <div className="mt-7 grid gap-4 md:grid-cols-2">
-        <article className={cn(card(1), "grid gap-8 bg-[radial-gradient(80%_120%_at_85%_0,#2b2750,#131219_75%)] p-7 md:col-span-2 lg:grid-cols-2")}>
+        <article className={cn(card(1), "grid gap-8 bg-card bg-[radial-gradient(80%_120%_at_85%_0,#ded7ff,transparent_75%)] dark:bg-[radial-gradient(80%_120%_at_85%_0,#2b2750,transparent_75%)] p-7 md:col-span-2 lg:grid-cols-2")}>
           <div className="flex flex-col items-start justify-center">
-            <p className="text-sm text-[#a99dff]">Space planning · Interior design</p>
+            <p className={cn(accent, "text-sm")}>Space planning · Interior design</p>
             <h3 className="mt-2 text-[28px] font-medium">Concept Design</h3>
             <p className={cn(muted, "mt-2 max-w-[540px] leading-relaxed")}>
               Measure the existing space, test layouts and settle the mood — before anything gets built.
@@ -283,15 +270,15 @@ function Workflow({ portfolios }: { portfolios: Portfolio[] }) {
           text="Measured plans and construction drawings a contractor can build from."
           href="/experience"
           cta="View experience">
-          <FloorPlan className="absolute inset-0 h-full w-full p-5 text-[#a99dff]" />
+          <FloorPlan className="absolute inset-0 h-full w-full p-5 text-[#8b7cf6]" />
         </SmallCard>
 
-        <article className={cn(card(3), "flex flex-wrap items-center gap-x-5 gap-y-3 bg-[#131316] px-7 py-6 md:col-span-2")}>
+        <article className={cn(card(3), "flex flex-wrap items-center gap-x-5 gap-y-3 bg-card px-7 py-6 md:col-span-2")}>
           <span aria-hidden="true" className="grid grid-cols-3 gap-1">
             {swatches.slice(0, 9).map((color) => <i key={color} className="h-3 w-3 rounded-[3px]" style={{ background: color }} />)}
           </span>
           <h3 className="font-medium">Site Supervision</h3>
-          <p className="min-w-[200px] flex-1 text-[15px] text-[#85838f]">Weekly progress, quality control and cost calculation on site.</p>
+          <p className="min-w-[200px] flex-1 text-[15px] text-muted-foreground">Weekly progress, quality control and cost calculation on site.</p>
           <Link href="/experience" className={cn(textLink, "text-[15px]")}>Explore site work <ArrowRight className="h-4 w-4" /></Link>
         </article>
       </div>
@@ -317,14 +304,14 @@ function SmallCard({
   children: ReactNode;
 }) {
   return (
-    <article className={cn(className, "flex min-h-[215px] flex-col gap-6 bg-[#131218] p-6 sm:flex-row")}>
+    <article className={cn(className, "flex min-h-[215px] flex-col gap-6 bg-card p-6 sm:flex-row")}>
       <div className="flex flex-1 flex-col items-start">
-        <p className="text-sm text-[#85838f]">{eyebrow}</p>
+        <p className="text-sm text-muted-foreground">{eyebrow}</p>
         <h3 className="mt-1.5 text-2xl font-medium">{title}</h3>
         <p className={cn(muted, "mt-2 text-[15px] leading-relaxed")}>{text}</p>
         <Link href={href} className={cn(textLink, "mt-auto pt-4 text-[15px]")}>{cta} <ArrowRight className="h-4 w-4" /></Link>
       </div>
-      <div aria-hidden="true" className="relative h-[167px] shrink-0 overflow-hidden rounded-xl bg-[#0b0b0e] sm:w-[42%]">{children}</div>
+      <div aria-hidden="true" className="relative h-[167px] shrink-0 overflow-hidden rounded-xl bg-muted sm:w-[42%]">{children}</div>
     </article>
   );
 }
@@ -337,7 +324,7 @@ function Profile({ location }: { location: string }) {
 
   return (
     <section className={cn(wrap, "grid items-center gap-14 py-24 lg:grid-cols-2 lg:gap-[90px]")}>
-      <div className="relative flex min-h-[393px] flex-col overflow-hidden rounded-3xl border border-white/20 bg-gradient-to-br from-[#44414f] via-[#25232f] to-[#5b5577] p-8 shadow-2xl md:p-11">
+      <div className="relative flex min-h-[393px] flex-col overflow-hidden rounded-3xl border border-white/20 bg-gradient-to-br from-[#44414f] via-[#25232f] to-[#5b5577] p-8 text-white shadow-2xl md:p-11">
         <span aria-hidden="true" className="absolute -top-[30%] left-[58%] h-[160%] w-[90%] rounded-[50%] border-l-2 border-[#a99dff]/60 bg-[#8b7cf6]/15 shadow-[inset_30px_0_60px_rgba(150,135,255,.35)]" />
         <span aria-hidden="true" className="absolute -top-[25%] left-[70%] h-[150%] w-[52%] rotate-[32deg] rounded-[50%] border-l-2 border-[#a99dff]/60 shadow-[inset_24px_0_50px_rgba(150,135,255,.35)]" />
         <div className="relative flex items-center justify-between text-sm">
@@ -362,16 +349,16 @@ function Profile({ location }: { location: string }) {
           <caption className="sr-only">Services by project type</caption>
           <tbody>
             {rows.map(([name, ...cells]) => (
-              <tr key={name} className="border-b border-white/[.07]">
+              <tr key={name} className="border-b">
                 <th scope="row" className="py-6 pr-3 font-medium">{name}</th>
-                {cells.map((cell, i) => <td key={i} className="pr-3 text-[#a5a3af]">{cell}</td>)}
+                {cells.map((cell, i) => <td key={i} className="pr-3 text-muted-foreground">{cell}</td>)}
               </tr>
             ))}
           </tbody>
         </table>
         <div className="mt-6 flex items-start justify-between gap-6 text-[15px]">
-          <p className="max-w-[330px] text-[#85838f]">Open to Interior Designer and Junior Architect opportunities.</p>
-          <Link href="/about" className={cn(textLink, "shrink-0 text-[#b3a8ff]")}>More about me <ArrowRight className="h-4 w-4" /></Link>
+          <p className="max-w-[330px] text-muted-foreground">Open to Interior Designer and Junior Architect opportunities.</p>
+          <Link href="/about" className={cn(textLink, accent, "shrink-0")}>More about me <ArrowRight className="h-4 w-4" /></Link>
         </div>
       </div>
     </section>
@@ -403,14 +390,14 @@ function Process({ email, cover }: { email: string; cover?: Portfolio }) {
           <div className="h-full [mask-image:radial-gradient(closest-side,#000_60%,transparent)]"><RoomScene variant={2} /></div>
           {tags.map(([initial, label, position]) => (
             <span key={label} className={cn("absolute flex items-center gap-2", position)}>
-              <span className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-white bg-[#6f5ee6] text-sm font-medium">{initial}</span>
-              <span className="whitespace-nowrap rounded-lg bg-[#2a2a30]/90 px-3 py-1.5 text-[15px]">{label}</span>
+              <span className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-white bg-[#6f5ee6] text-sm font-medium text-white">{initial}</span>
+              <span className="whitespace-nowrap rounded-lg bg-[#2a2a30]/90 px-3 py-1.5 text-[15px] text-white">{label}</span>
             </span>
           ))}
         </ProcessItem>
 
         <ProcessItem title="Material Library" text="Timber, stone, fabric and paint compared side by side for every room.">
-          <p className="border-b border-white/20 px-4 py-3 text-sm text-white/80">Materials</p>
+          <p className="border-b border-foreground/20 px-4 py-3 text-sm text-foreground/80">Materials</p>
           <div className="grid grid-cols-4 gap-4 p-4 [mask-image:linear-gradient(#000_55%,transparent)]">
             {swatches.map((color, i) => (
               <i key={color} className={cn("h-[68px] rounded-lg bg-gradient-to-br from-white/25 to-black/30", i === 2 && "outline outline-2 outline-offset-4 outline-[#8b7cf6]")} style={{ backgroundColor: color }} />
@@ -422,7 +409,7 @@ function Process({ email, cover }: { email: string; cover?: Portfolio }) {
 
         <ProcessItem title="Visual Presentation" text="Materials, lighting and layout options presented as renders you can compare.">
           <div className="ml-[6%] mt-2 h-[210px] w-[86%] overflow-hidden rounded-xl border-[10px] border-[#d5d5da] bg-black"><Cover portfolio={cover} index={1} /></div>
-          <div className="absolute bottom-2 right-0 w-[58%] bg-gradient-to-br from-[#4a4a50] to-[#2c2c31] text-[15px] shadow-2xl">
+          <div className="absolute bottom-2 right-0 w-[58%] bg-gradient-to-br from-[#4a4a50] to-[#2c2c31] text-[15px] text-white shadow-2xl">
             <p className="bg-white/5 px-5 py-2.5 text-sm text-white/80">Options</p>
             {["Material", "Lighting"].map((option) => (
               <p key={option} className="flex items-center gap-3 px-5 py-2.5">
@@ -440,7 +427,7 @@ function Cursor({ label, className }: { label: string; className: string }) {
   return (
     <span className={cn("absolute", className)}>
       <MousePointer2 className="h-5 w-5 fill-white" />
-      <span className="-mt-1 ml-3 flex h-9 w-9 items-center justify-center rounded-full bg-[#8b7cf6] font-medium">{label}</span>
+      <span className="-mt-1 ml-3 flex h-9 w-9 items-center justify-center rounded-full bg-[#6f5ee6] font-medium text-white">{label}</span>
     </span>
   );
 }
@@ -469,13 +456,13 @@ function Projects({ portfolios, isLoading, isError }: { portfolios: Portfolio[];
     if (portfolios.length > 2) track.current?.scrollTo({ left: step(), behavior: "instant" });
   }, [portfolios.length]);
 
-  const arrow = "flex h-10 w-10 items-center justify-center rounded-full bg-white/10 transition hover:bg-white/20";
+  const arrow = "flex h-10 w-10 items-center justify-center rounded-full bg-foreground/10 transition hover:bg-foreground/20";
 
   return (
-    <section className="bg-[#1c1b20] py-24">
+    <section className="bg-muted py-24">
       <div className={cn(wrap, "flex flex-col justify-between gap-6 md:flex-row md:items-end")}>
         <div>
-          <p className="text-sm uppercase tracking-wide text-[#a99dff]">Projects</p>
+          <p className={cn(accent, "text-sm uppercase tracking-wide")}>Projects</p>
           <h2 className="mt-4 text-[38px] font-medium leading-[1.2] tracking-tight md:text-[52px]">Every Room.<br />Any Scale.</h2>
         </div>
         <p className={cn(muted, "max-w-[540px] text-lg leading-relaxed md:text-xl md:leading-loose")}>
@@ -492,7 +479,7 @@ function Projects({ portfolios, isLoading, isError }: { portfolios: Portfolio[];
               <Link
                 key={portfolio.id}
                 href={`/portfolio/${portfolio.id}`}
-                className="group relative aspect-[10/7] w-[var(--card)] shrink-0 snap-center overflow-hidden rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#a99dff]">
+                className="group relative aspect-[10/7] w-[var(--card)] shrink-0 snap-center overflow-hidden rounded-2xl text-white focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#a99dff]">
                 <div className="h-full transition-transform duration-700 group-hover:scale-105"><Cover portfolio={portfolio} index={i} /></div>
                 <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-transparent to-black/85" />
                 <h3 className="absolute inset-x-5 top-5 text-xl font-semibold md:inset-x-6 md:text-[30px]">{portfolio.title}</h3>
@@ -511,57 +498,5 @@ function Projects({ portfolios, isLoading, isError }: { portfolios: Portfolio[];
         </p>
       )}
     </section>
-  );
-}
-
-function Footer({ portfolios, companies, email }: { portfolios: Portfolio[]; companies: AboutData["experiences"]; email: string }) {
-  const behance = portfolios.find((p) => p.behanceUrl)?.behanceUrl;
-  const columns = [
-    { title: "Explore", links: navItems },
-    { title: "Projects", links: portfolios.slice(0, 6).map((p) => ({ href: `/portfolio/${p.id}`, label: p.title })) },
-    { title: "Experience", links: companies.slice(0, 6).map((e) => ({ href: `/experience/${e.id}`, label: shortName(e.company) })) },
-  ];
-  const field =
-    "mt-3 h-12 w-full border border-white/30 bg-transparent px-4 text-[15px] font-normal text-white placeholder:text-[#85838f] focus-visible:border-[#a99dff] focus-visible:outline-none";
-
-  const writeEmail = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    const subject = encodeURIComponent(`${form.get("interest")} — ${form.get("name")}`);
-    window.location.href = `mailto:${email}?subject=${subject}`;
-  };
-
-  return (
-    <footer className="bg-[#1c1b20] pb-28 pt-24">
-      <div className={cn(wrap, "grid gap-12 sm:grid-cols-2 lg:grid-cols-[1fr_1.3fr_1.5fr_300px]")}>
-        {columns.map(({ title, links }) => (
-          <nav key={title} aria-label={title}>
-            <h2 className="font-medium">{title}</h2>
-            <ul className="mt-5 space-y-3.5 text-[15px] text-[#a5a3af]">
-              {links.map((link) => <li key={link.href}><Link href={link.href} className="hover:text-white">{link.label}</Link></li>)}
-            </ul>
-          </nav>
-        ))}
-        <div>
-          <form onSubmit={writeEmail}>
-            <label className="block font-medium">Work with me
-              <input name="name" required autoComplete="name" placeholder="Enter your name" className={field} />
-            </label>
-            <label className="mt-5 block text-[15px] font-medium">What do you need?
-              <select name="interest" className={cn(field, "[&>option]:bg-[#1c1b20]")}>
-                {interests.map((interest) => <option key={interest}>{interest}</option>)}
-              </select>
-            </label>
-            <button type="submit" className={cn(ghostBtn, "mt-5 h-12 px-7")}>Write email</button>
-          </form>
-          <h2 className="mt-9 font-medium">Find me</h2>
-          <div className="mt-4 flex items-center gap-5 text-[15px] text-[#a5a3af]">
-            <a href={`mailto:${email}`} aria-label="Email" className="hover:text-white"><Mail className="h-5 w-5" /></a>
-            {behance && <a href={behance} target="_blank" rel="noopener noreferrer" className="hover:text-white">Behance</a>}
-          </div>
-        </div>
-      </div>
-      <p className={cn(wrap, "mt-20 text-sm text-[#85838f]")}>© {new Date().getFullYear()} Taufania Frinda. All rights reserved.</p>
-    </footer>
   );
 }
