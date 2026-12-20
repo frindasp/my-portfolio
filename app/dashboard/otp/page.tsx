@@ -1,5 +1,6 @@
 "use client";
 
+import { DateHover } from "@/components/ui/date-hover";
 import { useEffect, useState } from "react";
 import { getVerificationTokens } from "@/app/actions/auth";
 import { Loader2, RefreshCw, ShieldAlert, Key, Clock, Mail, Search } from "lucide-react";
@@ -132,10 +133,10 @@ export default function OTPManagementPage() {
 
                   <div className="flex items-center justify-between pt-2">
                     <p className="text-[10px] sm:text-xs text-muted-foreground font-medium">
-                      {formatDistanceToNow(new Date(token.createdAt))} ago
+                      <DateHover date={token.createdAt}>{formatDistanceToNow(new Date(token.createdAt))} ago</DateHover>
                     </p>
                     <p className={`text-[10px] sm:text-xs font-bold ${isExpired ? 'text-red-500' : 'text-muted-foreground'}`}>
-                      Exp: {new Date(token.expires).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                      Exp: <DateHover date={token.expires}>{new Date(token.expires).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</DateHover>
                     </p>
                   </div>
                 </div>

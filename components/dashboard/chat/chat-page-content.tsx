@@ -1,5 +1,6 @@
 "use client";
 
+import { DateHover } from "@/components/ui/date-hover";
 import {
   Send,
   Loader2,
@@ -195,10 +196,10 @@ export function ChatPageContent() {
                         </p>
                       </div>
                       <span className="text-[9px] opacity-40 font-medium whitespace-nowrap">
-                        {formatDistanceToNow(new Date(conv.updatedAt), {
+                        <DateHover date={conv.updatedAt}>{formatDistanceToNow(new Date(conv.updatedAt), {
                           addSuffix: false,
                           locale: lang === "id" ? idLocale : undefined,
-                        })}
+                        })}</DateHover>
                       </span>
                     </div>
                     <div className="flex items-center justify-between mt-1">
@@ -511,10 +512,10 @@ export function ChatPageContent() {
                           <p className="whitespace-pre-wrap">{msg.content}</p>
                         </div>
                         <span className="mt-1 text-[9px] font-bold opacity-30">
-                          {new Date(msg.createdAt).toLocaleTimeString([], {
+                          <DateHover date={msg.createdAt}>{new Date(msg.createdAt).toLocaleTimeString([], {
                             hour: "2-digit",
                             minute: "2-digit",
-                          })}
+                          })}</DateHover>
                         </span>
                       </div>
                     </div>

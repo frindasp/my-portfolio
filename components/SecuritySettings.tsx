@@ -1,5 +1,6 @@
 "use client";
 
+import { DateHover } from "@/components/ui/date-hover";
 import { useState, useEffect, useRef } from "react";
 import { Shield, Key, Plus, Trash2, Loader2, Fingerprint, ToggleLeft, ToggleRight, Smartphone, ChevronDown, X, Copy, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -288,7 +289,7 @@ export function SecuritySettings({ user: initialUser }: { user: any }) {
                   {isDismissedToday
                     ? s.mfaSkippedToday.replace("{h}", String(hoursLeft)).replace("{m}", String(minutesLeft)).replace("{s}", String(secondsLeft))
                     : initialUser?.mfaDismissedAt
-                      ? s.mfaLastSkipped.replace("{date}", mfaDismissedDate?.toLocaleDateString() || "").replace("{time}", mfaDismissedDate?.toLocaleTimeString() || "")
+                      ? <DateHover date={mfaDismissedDate}>{s.mfaLastSkipped.replace("{date}", mfaDismissedDate?.toLocaleDateString() || "").replace("{time}", mfaDismissedDate?.toLocaleTimeString() || "")}</DateHover>
                       : s.mfaPromptHint}
                 </p>
               </div>
@@ -379,7 +380,7 @@ export function SecuritySettings({ user: initialUser }: { user: any }) {
                       <div className="min-w-0">
                         <p className="font-bold text-sm truncate">{totp.name}</p>
                         <p className="text-[10px] text-muted-foreground flex flex-wrap items-center gap-x-2">
-                           {s.addedOn} {new Date(totp.createdAt).toLocaleDateString()}
+                           {s.addedOn} <DateHover date={totp.createdAt}>{new Date(totp.createdAt).toLocaleDateString()}</DateHover>
                            <span className={`font-black uppercase tracking-tighter ${totp.enabled ? "text-emerald-600" : "text-muted-foreground"}`}>
                              ● {totp.enabled ? s.active : s.disabled}
                            </span>

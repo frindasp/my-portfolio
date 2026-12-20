@@ -1,5 +1,6 @@
 "use client";
   
+import { DateHover } from "@/components/ui/date-hover";
 import { useEffect, useState, useRef } from "react";
   
 import { 
@@ -485,7 +486,7 @@ export default function ChatWindow(): React.ReactElement | null {
                           {c.userState?.isPinned && <Pin className="h-3 w-3 text-primary shrink-0 rotate-45" />}
                           <p className="text-[11px] font-bold truncate leading-tight">{c.title || "Support"}</p>
                        </div>
-                       <span className="text-[8px] font-mono whitespace-nowrap">{formatDistanceToNow(new Date(c.updatedAt), { addSuffix: false })}</span>
+                       <span className="text-[8px] font-mono whitespace-nowrap"><DateHover date={c.updatedAt}>{formatDistanceToNow(new Date(c.updatedAt), { addSuffix: false })}</DateHover></span>
                     </div>
                     <div className="flex items-center justify-between mt-0.5">
                        <p className="text-[10px] text-muted-foreground truncate flex-1 opacity-70">
@@ -648,7 +649,7 @@ export default function ChatWindow(): React.ReactElement | null {
               </div>
               <div className="flex items-center gap-1 self-end">
                 <span className="mt-1.5 text-[9px] opacity-50 font-mono">
-                  {new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                  <DateHover date={msg.createdAt}>{new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</DateHover>
                 </span>
                 {!msg.isAdmin && (
                   <span className="flex items-center mt-1.5 opacity-50">

@@ -1,5 +1,6 @@
 "use client"
 
+import { PeriodHover } from "@/components/ui/date-hover"
 import { MapPin, Calendar, Briefcase } from "lucide-react"
 import Link from "next/link"
 import type { Experience } from "@/lib/types"
@@ -83,7 +84,7 @@ export function ExperienceSection({ experiences }: ExperienceSectionProps) {
               <div className="flex flex-wrap gap-x-4 gap-y-1 mt-1.5 text-xs text-muted-foreground">
                 <span className="flex items-center gap-1">
                   <Calendar className="w-3.5 h-3.5" />
-                  {computePeriodLabel(exp.startDate, exp.endDate)}
+                  <PeriodHover startDate={exp.startDate} endDate={exp.endDate}>{computePeriodLabel(exp.startDate, exp.endDate)}</PeriodHover>
                 </span>
                 <span className="flex items-center gap-1">
                   <MapPin className="w-3.5 h-3.5" />

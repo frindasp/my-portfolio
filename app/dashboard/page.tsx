@@ -1,5 +1,6 @@
 "use client";
 
+import { DateHover } from "@/components/ui/date-hover";
 import { useState, useEffect } from "react";
 import {
   MessageSquare,
@@ -124,7 +125,7 @@ export default function DashboardPage() {
                   </p>
                   <p className="text-xs text-muted-foreground mt-1">{activity.description || t_dashboard.overview.noDescription}</p>
                   <p className="text-[11px] text-muted-foreground mt-1.5 flex items-center gap-1.5 font-medium">
-                    <Clock className="h-3 w-3" /> {new Date(activity.createdAt).toLocaleString("id-ID")}
+                    <Clock className="h-3 w-3" /> <DateHover date={activity.createdAt}>{new Date(activity.createdAt).toLocaleString("id-ID")}</DateHover>
                   </p>
                 </div>
                 <ChevronRight className="h-4 w-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-all group-hover:translate-x-1" />

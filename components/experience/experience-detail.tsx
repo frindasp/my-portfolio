@@ -1,5 +1,6 @@
 "use client"
 
+import { PeriodHover } from "@/components/ui/date-hover"
 import { useQuery } from "@tanstack/react-query"
 import Link from "next/link"
 import { ArrowLeft, Briefcase, Calendar, MapPin, FolderOpen } from "lucide-react"
@@ -98,7 +99,7 @@ export function ExperienceDetail({ id }: { id: string }) {
         <div className="flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-muted-foreground">
           <span className="flex items-center gap-1.5">
             <Calendar className="w-4 h-4" />
-            {computePeriodLabel(exp.startDate, exp.endDate)}
+            <PeriodHover startDate={exp.startDate} endDate={exp.endDate}>{computePeriodLabel(exp.startDate, exp.endDate)}</PeriodHover>
           </span>
           <span className="flex items-center gap-1.5">
             <MapPin className="w-4 h-4" />

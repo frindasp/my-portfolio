@@ -1,5 +1,6 @@
 "use client";
 
+import { DateHover } from "@/components/ui/date-hover";
 import { useEffect, useState } from "react";
 import { getHistoryActivities } from "@/app/actions/history";
 import { Combobox } from "@/components/ui/combobox";
@@ -88,7 +89,7 @@ export default function SettingsHistoryPage() {
               data.items.map((item) => (
                 <tr key={item.id} className="hover:bg-muted/20 transition-colors">
                   <td className="p-4 font-mono text-[11px] whitespace-nowrap">
-                    {format(new Date(item.createdAt), "d/M/yyyy, HH.mm.ss")}
+                    <DateHover date={item.createdAt}>{format(new Date(item.createdAt), "d/M/yyyy, HH.mm.ss")}</DateHover>
                   </td>
                   <td className="p-4 font-bold text-primary whitespace-nowrap">{item.action}</td>
                   <td className="p-4 max-w-xs">{item.description}</td>
