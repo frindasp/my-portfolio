@@ -79,6 +79,8 @@ export const common = {
     backToLogin: "Back to Login",
   },
   public: {
+    previousImage: "Previous image",
+    nextImage: "Next image",
     backToPortfolio: "Back to portfolio",
     backToExperience: "Back to experience",
     noProjects: "No projects yet",
