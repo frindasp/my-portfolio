@@ -8,7 +8,7 @@ interface AboutSectionProps {
   location: string;
   email: string;
   content: string;
-  cv?: string;
+  cv?: string | null;
 }
 
 export function AboutSection({ location, email, content, cv }: AboutSectionProps) {

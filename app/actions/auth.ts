@@ -2,6 +2,7 @@
 
 import { PrismaClient } from "@prisma/client";
 import { cookies } from "next/headers";
+import { startSession } from "@/lib/session";
 import { sendEmail } from "@/lib/email";
 import * as bcrypt from "bcryptjs";
 import { logActivity } from "@/lib/activity-log";
@@ -31,13 +32,7 @@ export async function loginWithPassword(email: string, password: string) {
     }
 
     // Set session cookie
-    const cookieStore = await cookies();
-    cookieStore.set("portfolio_session", user.id, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      maxAge: 7 * 24 * 60 * 60, // 1 week
-      path: "/",
-    });
+    await startSession(user.id);
 
     await logActivity({
       userId: user.id,
@@ -140,13 +135,7 @@ export async function verifyOTP(email: string, token: string) {
 
     await prisma.verificationToken.delete({ where: { id: verificationToken.id } });
 
-    const cookieStore = await cookies();
-    cookieStore.set("portfolio_session", user!.id, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      maxAge: 7 * 24 * 60 * 60,
-      path: "/",
-    });
+    await startSession(user!.id);
 
     await logActivity({
       userId: user!.id,

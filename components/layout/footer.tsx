@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { Mail } from "lucide-react";
 import { Combobox } from "@/components/ui/combobox";
+import { useOpenLiveChat } from "@/hooks/chat/use-open-live-chat";
 import { useTranslation } from "@/hooks/use-translation";
 import type { AboutData, Portfolio } from "@/lib/types";
 import { getJson, shortName } from "@/lib/utils";
@@ -21,6 +22,7 @@ export function Footer() {
 function FooterContent() {
   const { t } = useTranslation();
   const f = t.common.footer;
+  const openLiveChat = useOpenLiveChat();
   const [interest, setInterest] = useState("residential");
   const { data: portfolios = [] } = useQuery<Portfolio[]>({
     queryKey: ["portfolios"],
@@ -43,11 +45,10 @@ function FooterContent() {
     { title: t.common.nav.experience, links: companies.slice(0, 6).map((e) => ({ href: `/experience/${e.id}`, label: shortName(e.company) })) },
   ];
 
-  const writeEmail = (event: FormEvent<HTMLFormElement>) => {
+  const startChat = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const name = new FormData(event.currentTarget).get("name");
-    const topic = interests.find((i) => i.value === interest)?.label;
-    window.location.href = `mailto:${email}?subject=${encodeURIComponent(`${topic} — ${name}`)}`;
+    const name = String(new FormData(event.currentTarget).get("name"));
+    openLiveChat(name, interests.find((i) => i.value === interest)?.label);
   };
 
   return (
@@ -66,12 +67,11 @@ function FooterContent() {
           </nav>
         ))}
         <div data-reveal>
-          <form onSubmit={writeEmail}>
+          <form onSubmit={startChat}>
             <label className="block font-medium">
               {f.workWithMe}
               <input
                 name="name"
-                required
                 autoComplete="name"
                 placeholder={f.namePlaceholder}
                 className="mt-3 h-12 w-full border border-foreground/30 bg-transparent px-4 text-[15px] font-normal placeholder:text-muted-foreground focus-visible:border-brand focus-visible:outline-none"
@@ -90,7 +90,7 @@ function FooterContent() {
               />
             </div>
             <button type="submit" className="mt-5 h-12 rounded-full bg-foreground/10 px-7 font-medium transition hover:bg-foreground/20">
-              {f.writeEmail}
+              {t.common.messaging.liveChat}
             </button>
           </form>
           <h2 className="mt-9 font-medium">{f.findMe}</h2>

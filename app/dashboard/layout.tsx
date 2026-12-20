@@ -37,7 +37,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [currentUser, setCurrentUser] = useState<any>(null);
   const [checkingAuth, setCheckingAuth] = useState(true);
-  const { unreadCount, setUnreadCount } = useMessagingStore();
+  const { unreadCount, setUnreadCount, clearGuestChat } = useMessagingStore();
 
   useEffect(() => {
     const checkAuth = async () => {
@@ -48,6 +48,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         router.push(`/login?callbackUrl=${encodeURIComponent(pathname || "")}`);
         return;
       }
+      clearGuestChat(); // Signing in moved it to the account.
       setCurrentUser(user);
       setCheckingAuth(false);
 
@@ -57,7 +58,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       setUnreadCount(totalMessages);
     };
     checkAuth();
-  }, [router, pathname]);
+  }, [router, pathname, clearGuestChat]);
 
   useEffect(() => {
     if (!currentUser) return;

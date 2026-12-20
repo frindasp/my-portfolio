@@ -2,6 +2,7 @@
 
 import { PrismaClient } from "@prisma/client";
 import { cookies } from "next/headers";
+import { startSession } from "@/lib/session";
 import * as OTPAuth from "otpauth";
 import QRCode from "qrcode";
 
@@ -169,13 +170,7 @@ export async function verifyTOTPCode(userId: string, code: string) {
     const delta = totp.validate({ token: code, window: 1 });
     if (delta !== null) {
       // Valid code found — set session
-      const cookieStore = await cookies();
-      cookieStore.set("portfolio_session", userId, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        maxAge: 7 * 24 * 60 * 60,
-        path: "/",
-      });
+      await startSession(userId);
       return { success: true };
     }
   }

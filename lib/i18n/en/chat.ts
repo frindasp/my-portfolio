@@ -41,6 +41,7 @@ export const chat = {
     unmute: "Unmute",
     clear: "Clear",
     delete: "Delete",
+    send: "Send",
     save: "Save",
     cancel: "Cancel",
   },
@@ -57,6 +58,11 @@ export const chat = {
     typeMessage: "Type a message...",
     selectThread: "Select a thread",
     sidebarPrompt: "Or start a new conversation on the sidebar",
+  },
+  opener: {
+    named: "Hi Taufania, I'm {name}. ",
+    unnamed: "Hi Taufania! ",
+    topic: "I'd like to talk about {topic}.",
   },
   toasts: {
     newMessage: "New message in thread",

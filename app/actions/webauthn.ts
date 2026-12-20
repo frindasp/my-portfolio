@@ -2,6 +2,7 @@
 
 import { PrismaClient } from "@prisma/client";
 import { cookies } from "next/headers";
+import { startSession } from "@/lib/session";
 import {
   generateRegistrationOptions,
   verifyRegistrationResponse,
@@ -388,12 +389,7 @@ export async function verifyAuthenticationAction(body: AuthenticationResponseJSO
 
       // If not logged in, log them in now (Passkey-only login or Password Reset verification)
       if (!loggedInUserId) {
-         cookieStore.set("portfolio_session", user.id, {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === "production",
-            maxAge: 7 * 24 * 60 * 60,
-            path: "/",
-         });
+         await startSession(user.id);
       }
 
       await logActivity({

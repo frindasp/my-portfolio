@@ -16,9 +16,7 @@ import {
 } from "lucide-react";
 import { useThemeSwitch } from "@/hooks/use-theme-switch";
 import { useTranslation } from "@/hooks/use-translation";
-import { useMessagingStore } from "@/store/use-messaging-store";
-import { useRouter } from "next/navigation";
-import { getCurrentUser } from "@/app/actions/messaging";
+import { useOpenLiveChat } from "@/hooks/chat/use-open-live-chat";
 import { cn } from "@/lib/utils";
 import {
   DropdownMenu,
@@ -41,8 +39,7 @@ export function ActionDock() {
   
   const { lang, setLang, t } = useTranslation();
   const { theme, switchTheme } = useThemeSwitch();
-  const { isRegistered, setUser, setGuestDialogOpen } = useMessagingStore();
-  const router = useRouter();
+  const openLiveChat = useOpenLiveChat();
 
   // Activity timer
   useEffect(() => {
@@ -55,7 +52,10 @@ export function ActionDock() {
     const resetTimer = () => {
       setIsVisible(true);
       if (timer) clearTimeout(timer);
-      timer = setTimeout(() => setIsVisible(false), 5000);
+      timer = setTimeout(() => {
+        const inUse = containerRef.current?.matches(":hover, :has(:focus-visible), :has([aria-expanded=true])");
+        if (!inUse) setIsVisible(false);
+      }, 5000);
     };
 
     window.addEventListener("mousemove", resetTimer);
@@ -94,18 +94,6 @@ export function ActionDock() {
     return mode;
   };
 
-  const handleChatClick = async () => {
-    const user = await getCurrentUser();
-    if (user || isRegistered) {
-      if (user && !isRegistered) {
-        setUser({ id: user.id, name: user.name, email: user.email });
-      }
-      router.push("/dashboard/chat");
-    } else {
-      setGuestDialogOpen(true);
-    }
-  };
-
   return (
     <TooltipProvider delayDuration={100}>
       <AnimatePresence mode="wait">
@@ -114,7 +102,8 @@ export function ActionDock() {
             <motion.div
               key="full-dock"
               initial={{ y: 100, opacity: 0, scale: 0.8 }}
-              animate={{ y: 0, opacity: 1, scale: 1 }}
+              // Clears the blur when activity interrupts the exit below.
+              animate={{ y: 0, opacity: 1, scale: 1, filter: "blur(0px)" }}
               exit={{
                 opacity: 0,
                 scale: 1.2,
@@ -292,7 +281,7 @@ export function ActionDock() {
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <button
-                      onClick={handleChatClick}
+                      onClick={() => openLiveChat()}
                       className="relative p-2.5 rounded-2xl hover:bg-white/10 active:scale-95 transition-all text-white dark:text-zinc-900 outline-none group"
                     >
                       <MessageCircle className="h-4 w-4" />

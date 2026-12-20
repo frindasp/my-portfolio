@@ -264,7 +264,7 @@ function Workflow({ portfolios }: { portfolios: Portfolio[] }) {
 
         <SmallCard
           className={card(2)}
-          eyebrow="SketchUp · V-Ray · Enscape"
+          eyebrow="SketchUp · V-Ray · Enscape · D5 Render"
           title={w.viz.title}
           text={w.viz.desc}
           href="/portfolio"

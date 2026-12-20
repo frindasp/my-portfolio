@@ -41,6 +41,7 @@ export const chat = {
     unmute: "Bunyikan",
     clear: "Bersihkan",
     delete: "Hapus",
+    send: "Kirim",
     save: "Simpan",
     cancel: "Batal",
   },
@@ -57,6 +58,11 @@ export const chat = {
     typeMessage: "Ketik pesan...",
     selectThread: "Pilih percakapan",
     sidebarPrompt: "Atau mulai percakapan baru di sidebar",
+  },
+  opener: {
+    named: "Halo Taufania, saya {name}. ",
+    unnamed: "Halo Taufania! ",
+    topic: "Saya ingin membahas {topic}.",
   },
   toasts: {
     newMessage: "Pesan baru di percakapan",

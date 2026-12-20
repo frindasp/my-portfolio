@@ -5,16 +5,7 @@ import { AboutSection } from "./about-section";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useTranslation } from "@/hooks/use-translation";
 import { pickLanguage } from "@/lib/bilingual";
-
-interface AboutData {
-  about: {
-    id: string;
-    location: string;
-    email: string;
-    content: string;
-  } | null;
-  experiences: unknown[];
-}
+import type { AboutData } from "@/lib/types";
 
 const DEFAULT_CONTENT = `<p>I am an Architecture graduate with professional experience as an Interior Designer, as well as previous internships and freelance projects. My work covers site measurement, design concept development, 3D visualization, and technical drawings for residential renovations and exhibition booths.</p><p>I am proficient in design software, adaptable, and collaborative, with strong skills in planning, supervision, and quality control. I am seeking opportunities as an Interior Designer or Junior Architect to further grow, develop my skills, and contribute to innovative projects.</p><p>Please feel free to contact me via email or direct message if there are any job opportunities that match my qualifications.</p>`;
 
@@ -34,7 +25,7 @@ export function AboutContent() {
 
   const location = data?.about?.location ?? "Jakarta, Indonesia";
   const email = data?.about?.email ?? "taufaniafrinda21@gmail.com";
-  const { html, cv } = pickLanguage(data?.about?.content ?? DEFAULT_CONTENT, lang);
+  const { html, cv } = data?.about ? pickLanguage(data.about, lang) : { html: DEFAULT_CONTENT, cv: null };
 
   if (isLoading) {
     return (

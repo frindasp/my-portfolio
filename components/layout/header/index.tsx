@@ -18,7 +18,7 @@ export function HeaderIndex() {
   }, [pathname]);
 
   return (
-    <header className="sticky top-0 z-[60] border-b bg-background/90 backdrop-blur-md">
+    <header className="sticky top-0 z-50 border-b bg-background/90 backdrop-blur-md">
       <div className="mx-auto flex h-[72px] w-full max-w-[1376px] items-center justify-between gap-6 px-6 lg:grid lg:grid-cols-[1fr_auto_1fr]">
         <Link href="/" className="flex items-center gap-2.5 text-xl font-medium">
           <span

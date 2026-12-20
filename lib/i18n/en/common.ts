@@ -50,7 +50,7 @@ export const common = {
     explore: "Explore",
     projects: "Projects",
     workWithMe: "Work with me",
-    namePlaceholder: "Enter your name",
+    namePlaceholder: "Your name (optional)",
     need: "What do you need?",
     interests: {
       residential: "Residential interior",
@@ -59,7 +59,6 @@ export const common = {
       job: "Job opportunity",
     },
     empty: "No results found.",
-    writeEmail: "Write email",
     findMe: "Find me",
     rights: "All rights reserved.",
   },
@@ -77,6 +76,10 @@ export const common = {
     sendOtp: "Send OTP",
     verify: "Verify",
     backToLogin: "Back to Login",
+    mfaTitle: "Secure your account",
+    mfaDesc: "Two-factor authentication (2FA) adds an extra layer of security when you sign in. We recommend turning it on.",
+    mfaEnable: "Turn on 2FA",
+    mfaSkip: "Not now",
   },
   public: {
     openInNewTab: "Open in a new tab",

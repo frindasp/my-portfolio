@@ -81,6 +81,9 @@ export interface AboutData {
     location: string
     email: string
     content: string
+    contentIndonesian: string | null
+    cvEnglish: string | null
+    cvIndonesian: string | null
   } | null
   experiences: Experience[]
 }

@@ -3,6 +3,7 @@
 import { useState, useEffect, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import { 
@@ -21,7 +22,7 @@ import {
 } from "@/app/actions/webauthn";
 import { verifyTOTPCode } from "@/app/actions/totp";
 import { startAuthentication } from "@simplewebauthn/browser";
-import { Loader2, ArrowLeft, Mail, ShieldCheck, Key, Lock, Eye, EyeOff, Fingerprint, Smartphone, ChevronRight, ShieldAlert } from "lucide-react";
+import { Loader2, ArrowLeft, Mail, ShieldCheck, Key, Lock, Eye, EyeOff, Fingerprint, Smartphone, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useProfileStore } from "@/store/use-profile-store";
 import { useTranslation } from "@/hooks/use-translation";
@@ -405,33 +406,23 @@ function LoginForm() {
 
   return (
     <div className="min-h-[80vh] flex items-center justify-center p-4 relative">
-      {/* MFA Enrollment Prompt Overlay */}
-      {showMfaPrompt && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm animate-in fade-in duration-300">
-           <div className="w-full max-w-sm bg-card border-2 border-primary/20 rounded-[32px] shadow-2xl p-8 space-y-6 animate-in zoom-in-95 duration-300">
-              <div className="text-center space-y-4">
-                 <div className="mx-auto w-16 h-16 bg-amber-500/10 rounded-2xl flex items-center justify-center text-amber-600">
-                    <ShieldAlert className="h-10 w-10" />
-                 </div>
-                 <div>
-                    <h3 className="text-xl font-black italic uppercase tracking-tight">Boost Security</h3>
-                    <p className="text-xs text-muted-foreground leading-relaxed px-2">
-                       Two-Factor Authentication (2FA) adds an extra layer of security. We highly recommend activating it.
-                    </p>
-                 </div>
-              </div>
-
-              <div className="space-y-3">
-                 <Button onClick={handleActivateMfaNow} className="w-full h-12 rounded-2xl font-bold bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/20">
-                    Enable 2FA Now
-                 </Button>
-                 <Button variant="ghost" onClick={handleSkipMfa} disabled={loading} className="w-full h-12 rounded-2xl font-bold text-muted-foreground hover:bg-muted">
-                    Skip for Now
-                 </Button>
-              </div>
-           </div>
-        </div>
-      )}
+      <Dialog open={showMfaPrompt} onOpenChange={(open) => !open && handleSkipMfa()}>
+        <DialogContent className="max-w-sm rounded-2xl text-center">
+          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-brand/15 text-brand-text">
+            <ShieldCheck className="h-7 w-7" />
+          </span>
+          <DialogTitle className="text-xl">{t.common.auth.mfaTitle}</DialogTitle>
+          <DialogDescription>{t.common.auth.mfaDesc}</DialogDescription>
+          <div className="grid gap-2">
+            <Button onClick={handleActivateMfaNow} className="h-11 rounded-full bg-brand text-brand-foreground hover:bg-brand/90">
+              {t.common.auth.mfaEnable}
+            </Button>
+            <Button variant="ghost" onClick={handleSkipMfa} disabled={loading} className="h-11 rounded-full text-muted-foreground">
+              {t.common.auth.mfaSkip}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
       <div className="w-full max-w-md bg-card border rounded-3xl shadow-2xl p-8 space-y-8 animate-in fade-in zoom-in duration-500">
         
         {/* Header Section */}

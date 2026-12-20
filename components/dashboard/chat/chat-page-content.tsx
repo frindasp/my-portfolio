@@ -205,7 +205,7 @@ export function ChatPageContent() {
                     <div className="flex items-center justify-between mt-1">
                       <p className="text-[10px] text-muted-foreground truncate flex-1 opacity-70">
                         {conv.userAlias ? `[${conv.userAlias}] ` : ""}
-                        {conv.Message?.[0]?.content || "..."}
+                        {(conv.Message?.[0] ?? conv.lastMessage)?.content || "..."}
                       </p>
                       {unreadCounts[conv.id] !== undefined && (
                         <span

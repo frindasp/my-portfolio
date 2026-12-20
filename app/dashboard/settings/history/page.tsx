@@ -35,7 +35,7 @@ export default function SettingsHistoryPage() {
     <div className="space-y-8 animate-in fade-in duration-500">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-black italic uppercase tracking-tight flex items-center gap-3">
+          <h1 className="text-3xl font-bold tracking-tight flex items-center gap-3">
             <HistoryIcon className="h-8 w-8 text-primary" />
             {t.settings.history.title}
           </h1>

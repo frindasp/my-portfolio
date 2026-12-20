@@ -50,7 +50,7 @@ export const common = {
     explore: "Jelajahi",
     projects: "Proyek",
     workWithMe: "Kerja sama dengan saya",
-    namePlaceholder: "Masukkan nama Anda",
+    namePlaceholder: "Nama Anda (opsional)",
     need: "Apa yang Anda butuhkan?",
     interests: {
       residential: "Interior hunian",
@@ -59,7 +59,6 @@ export const common = {
       job: "Peluang kerja",
     },
     empty: "Tidak ada hasil.",
-    writeEmail: "Tulis email",
     findMe: "Temukan saya",
     rights: "Hak cipta dilindungi.",
   },
@@ -77,6 +76,10 @@ export const common = {
     sendOtp: "Kirim OTP",
     verify: "Verifikasi",
     backToLogin: "Kembali ke Login",
+    mfaTitle: "Amankan akun Anda",
+    mfaDesc: "Autentikasi dua faktor (2FA) menambah satu lapis keamanan saat masuk. Kami sarankan untuk mengaktifkannya.",
+    mfaEnable: "Aktifkan 2FA",
+    mfaSkip: "Nanti saja",
   },
   public: {
     openInNewTab: "Buka di tab baru",

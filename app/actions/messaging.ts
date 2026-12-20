@@ -2,6 +2,7 @@
 
 import { PrismaClient } from "@prisma/client";
 import { cookies } from "next/headers";
+import { startSession } from "@/lib/session";
 import { getOrCreateRole } from "@/lib/roles";
 import { sendEmail } from "@/lib/email";
 import bcrypt from "bcryptjs";
@@ -17,51 +18,6 @@ export async function logout() {
   const cookieStore = await cookies();
   cookieStore.delete("portfolio_session");
   return { success: true };
-}
-
-/**
- * Check if the email is registered
- */
-export async function checkEmailStatus(email: string) {
-  const userRole = await getOrCreateRole("User");
-
-  // Use email_roleId compound unique as defined in schema
-  const registeredUser = await prisma.user.findUnique({
-    where: {
-      email_roleId: {
-        email,
-        roleId: userRole.id,
-      },
-    },
-  });
-
-  return {
-    hasContacted: false,
-    lastContactName: null,
-    isRegistered: !!registeredUser && !registeredUser.name?.startsWith("anonymous-"),
-  };
-}
-
-/**
- * Create an anonymous user
- */
-export async function createAnonymousUser() {
-  try {
-    const userRole = await getOrCreateRole("User");
-    const anonymousId = Math.random().toString(36).substring(2, 8);
-    const user = await prisma.user.create({
-      data: {
-        name: `anonymous-${anonymousId}`,
-        email: `anonymous-${anonymousId}@guest.com`,
-        password: await bcrypt.hash(Math.random().toString(36), 10),
-        roleId: userRole.id,
-      },
-    });
-    return { success: true, userId: user.id };
-  } catch (error) {
-    console.error("createAnonymousUser error:", error);
-    return { success: false, error: "Failed to create anonymous user" };
-  }
 }
 
 /**
@@ -138,13 +94,7 @@ export async function loginWithPassword(email: string, password: string) {
     }
 
     // Set session
-    const cookieStore = await cookies();
-    cookieStore.set("portfolio_session", user.id, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      maxAge: 7 * 24 * 60 * 60,
-      path: "/",
-    });
+    await startSession(user.id);
 
     // Determine if we should show the MFA Enrollment popup
     let showMfaEnrollment = false;
@@ -194,7 +144,6 @@ export async function verifyOTPAndLogin(
   token: string,
   password?: string,
   name?: string,
-  anonymousUserId?: string,
 ) {
   const verification = await prisma.verificationToken.findUnique({
     where: { email_token: { email, token } },
@@ -216,37 +165,23 @@ export async function verifyOTPAndLogin(
   if (password) {
     const hashedPassword = await bcrypt.hash(password, 10);
     
-    // If we have an anonymous user, update them
-    if (anonymousUserId) {
-      user = await prisma.user.update({
-        where: { id: anonymousUserId },
-        data: {
-          email,
-          password: hashedPassword,
-          name: name || undefined,
-          updatedAt: new Date(),
-        },
-        include: { role: true },
-      });
-    } else {
-      user = await prisma.user.upsert({
-        where: {
-          email_roleId: { email, roleId: userRole.id },
-        },
-        update: {
-          password: hashedPassword,
-          name: name || undefined,
-        },
-        create: {
-          email,
-          password: hashedPassword,
-          roleId: userRole.id,
-          name: name || null,
-          updatedAt: new Date(),
-        },
-        include: { role: true },
-      });
-    }
+    user = await prisma.user.upsert({
+      where: {
+        email_roleId: { email, roleId: userRole.id },
+      },
+      update: {
+        password: hashedPassword,
+        name: name || undefined,
+      },
+      create: {
+        email,
+        password: hashedPassword,
+        roleId: userRole.id,
+        name: name || null,
+        updatedAt: new Date(),
+      },
+      include: { role: true },
+    });
   } else {
     // Just find existing user
     user = await prisma.user.findUnique({
@@ -284,13 +219,7 @@ export async function verifyOTPAndLogin(
   // --------------------------
 
   // Set session
-  const cookieStore = await cookies();
-  cookieStore.set("portfolio_session", user.id, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    maxAge: 7 * 24 * 60 * 60,
-    path: "/",
-  });
+  await startSession(user.id);
 
   await logActivity({
     userId: user.id,
@@ -553,7 +482,7 @@ export async function sendChatMessage(
     });
 
     if (finalConvId) {
-      await prisma.conversation.update({
+      const conversation = await prisma.conversation.update({
         where: { id: finalConvId },
         data: { updatedAt: new Date() }
       });
@@ -563,18 +492,19 @@ export async function sendChatMessage(
         ...message,
         senderRole: "user",
         sender: { 
-          name: message.user?.name || message.senderEmail || "Guest",
+          name: message.user?.name || conversation.name || message.senderEmail || "Guest",
           imageUrl: message.user?.UserImage?.imageUrl || null
         }
       };
 
-      await pusherServer.trigger(`conversation-${finalConvId}`, "new-message", pusherMessage);
-      
-      // Notify admin
-      await pusherServer.trigger("admin-notifications", "conversation-updated", {
-        conversationId: finalConvId,
-        lastMessage: pusherMessage
-      });
+      // The message is saved, so a failure here must not make the sender send it again.
+      await Promise.all([
+        pusherServer.trigger(`conversation-${finalConvId}`, "new-message", pusherMessage),
+        pusherServer.trigger("admin-notifications", "conversation-updated", {
+          conversationId: finalConvId,
+          lastMessage: pusherMessage
+        }),
+      ]).catch((error) => console.error("Pusher error:", error));
     }
 
     return { success: true, message };
@@ -748,7 +678,7 @@ export async function markConversationAsRead(conversationId: string, userId?: st
   await pusherServer.trigger(`conversation-${conversationId}`, "conversation-status-updated", {
     conversationId,
     status: "READ",
-  });
+  }).catch((error: unknown) => console.error("Pusher error:", error));
 
   return { success: true };
 }
@@ -839,43 +769,6 @@ export async function deleteConversation(conversationId: string) {
     });
     await prisma.conversation.delete({
       where: { id: conversationId }
-    });
-    return { success: true };
-  } catch (error) {
-    return { success: false };
-  }
-}
-
-export async function markMessageStatus(messageId: string, status: 'DELIVERED' | 'READ') {
-  try {
-    const message = await prisma.message.update({
-      where: { id: messageId },
-      data: { 
-        status,
-        isRead: status === 'READ' ? true : undefined
-      }
-    });
-
-    await pusherServer.trigger(`conversation-${message.conversationId}`, "message-status-updated", {
-      messageId: message.id,
-      status,
-      conversationId: message.conversationId,
-    });
-
-    return { success: true };
-  } catch (error) {
-    return { success: false };
-  }
-}
-
-export async function notifyTyping(conversationId: string, isTyping: boolean) {
-  try {
-    const user = await getCurrentUser();
-    const event = isTyping ? "user-typing" : "user-stop-typing";
-    await pusherServer.trigger(`conversation-${conversationId}`, event, {
-      userId: user?.id || "GUEST",
-      userName: user?.name || "Guest",
-      conversationId,
     });
     return { success: true };
   } catch (error) {
@@ -974,13 +867,7 @@ export async function loginWithGoogle(credential: string) {
     }
 
     // Set portfolio_session cookie
-    const cookieStore = await cookies();
-    cookieStore.set("portfolio_session", user.id, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      maxAge: 7 * 24 * 60 * 60,
-      path: "/",
-    });
+    await startSession(user.id);
 
     await logActivity({
       userId: user.id,

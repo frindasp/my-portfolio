@@ -208,7 +208,7 @@ export function SecuritySettings({ user: initialUser }: { user: any }) {
             <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
                <Shield className="h-6 w-6 text-primary" />
             </div>
-            <h3 className="text-xl sm:text-2xl font-black italic tracking-tight leading-tight">{s.title}</h3>
+            <h3 className="text-xl sm:text-2xl font-bold tracking-tight leading-tight">{s.title}</h3>
           </div>
 
           {/* Dropdown */}
@@ -305,7 +305,7 @@ export function SecuritySettings({ user: initialUser }: { user: any }) {
           {totpSetupMode && (
             <div className="p-6 rounded-2xl border-2 border-emerald-500/30 bg-emerald-500/5 space-y-6 animate-in fade-in zoom-in-95 duration-300">
               <div className="flex items-center justify-between">
-                <h4 className="font-black italic text-lg">{s.setupTotpTitle}</h4>
+                <h4 className="font-bold text-lg">{s.setupTotpTitle}</h4>
                 <button onClick={cancelTotpSetup} className="text-muted-foreground hover:text-foreground transition-colors">
                   <X className="h-5 w-5" />
                 </button>
@@ -445,7 +445,7 @@ export function SecuritySettings({ user: initialUser }: { user: any }) {
       <div className="bg-amber-500/5 border border-amber-500/20 rounded-[32px] p-8 space-y-4">
         <div className="flex items-center gap-3">
           <Shield className="h-5 w-5 text-amber-600" />
-          <h4 className="font-black italic uppercase tracking-tight text-amber-700">{s.recommendationTitle}</h4>
+          <h4 className="font-bold tracking-tight text-amber-700">{s.recommendationTitle}</h4>
         </div>
         <p className="text-sm text-amber-800/70 leading-relaxed">
           {s.recommendationDesc}
