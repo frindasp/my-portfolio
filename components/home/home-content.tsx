@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, Check, ChevronLeft, ChevronRight, MousePointer2, Sparkle } from "lucide-react";
@@ -324,28 +324,31 @@ function Profile({ location }: { location: string }) {
 
   return (
     <section className={cn(wrap, "grid items-center gap-14 py-24 lg:grid-cols-2 lg:gap-[90px]")}>
-      <div className="relative flex min-h-[393px] flex-col overflow-hidden rounded-3xl border border-white/20 bg-gradient-to-br from-[#44414f] via-[#25232f] to-[#5b5577] p-8 text-white shadow-2xl md:p-11">
-        <span aria-hidden="true" className="absolute -top-[30%] left-[58%] h-[160%] w-[90%] rounded-[50%] border-l-2 border-[#a99dff]/60 bg-[#8b7cf6]/15 shadow-[inset_30px_0_60px_rgba(150,135,255,.35)]" />
-        <span aria-hidden="true" className="absolute -top-[25%] left-[70%] h-[150%] w-[52%] rotate-[32deg] rounded-[50%] border-l-2 border-[#a99dff]/60 shadow-[inset_24px_0_50px_rgba(150,135,255,.35)]" />
-        <div className="relative flex items-center justify-between text-sm">
-          <span className="flex items-center gap-2.5 text-base font-medium"><Monogram className="h-6 w-6 rounded-full text-xs" /> Taufania</span>
-          <span className="text-white/80">Open to new projects</span>
+      <TiltCard>
+        <div className="home-tilt-card relative flex min-h-[393px] flex-col overflow-hidden rounded-3xl bg-gradient-to-br from-[#3f3d4b] via-[#1d1b28] to-[#6a6288] p-8 text-white md:p-11">
+          <span aria-hidden="true" className="home-arc -top-[30%] left-[58%] h-[160%] w-[90%]" />
+          <span aria-hidden="true" className="home-arc home-arc-tilted -top-[25%] left-[68%] h-[150%] w-[60%]" />
+          <span aria-hidden="true" className="home-glare absolute inset-0" />
+          <div className="relative flex items-center justify-between text-sm">
+            <span className="flex items-center gap-2.5 text-base font-medium"><Monogram className="h-6 w-6 rounded-full text-xs" /> Taufania</span>
+            <span className="text-white/80">Open to new projects</span>
+          </div>
+          <div className="relative my-auto py-8">
+            <h3 className="text-[32px] font-medium leading-tight">Taufania Frinda</h3>
+            <p className="mt-2 max-w-[340px] leading-relaxed text-white/75">
+              Architecture graduate working as an Interior Designer. {location}.
+            </p>
+          </div>
+          <ul className="relative flex flex-wrap justify-between gap-3 border-t border-white/15 pt-6 text-sm text-white/85">
+            <li>Concept</li><li>3D Modeling</li><li>Drawings</li><li>Supervision</li>
+          </ul>
         </div>
-        <div className="relative my-auto py-8">
-          <h3 className="text-[32px] font-medium leading-tight">Taufania Frinda</h3>
-          <p className="mt-2 max-w-[340px] leading-relaxed text-white/75">
-            Architecture graduate working as an Interior Designer. {location}.
-          </p>
-        </div>
-        <ul className="relative flex flex-wrap justify-between gap-3 border-t border-white/15 pt-6 text-sm text-white/85">
-          <li>Concept</li><li>3D Modeling</li><li>Drawings</li><li>Supervision</li>
-        </ul>
-      </div>
+      </TiltCard>
 
       <div className="max-w-[560px]">
         <h2 className={h2}>One designer across concept and construction.</h2>
         <p className={cn(muted, "mt-4")}>The same eye follows your project from first sketch to site.</p>
-        <table className="mt-6 w-full text-left text-[15px]">
+        <table className="mt-6 w-full table-fixed border-t text-left text-[15px]">
           <caption className="sr-only">Services by project type</caption>
           <tbody>
             {rows.map(([name, ...cells]) => (
@@ -362,6 +365,25 @@ function Profile({ location }: { location: string }) {
         </div>
       </div>
     </section>
+  );
+}
+
+/** Tilts its child toward the pointer; the light reads the same --x/--y (0 to 1) in globals.css. */
+function TiltCard({ children }: { children: ReactNode }) {
+  const follow = (event: PointerEvent<HTMLDivElement>) => {
+    const box = event.currentTarget.getBoundingClientRect();
+    event.currentTarget.style.setProperty("--x", String((event.clientX - box.left) / box.width));
+    event.currentTarget.style.setProperty("--y", String((event.clientY - box.top) / box.height));
+  };
+  const reset = (event: PointerEvent<HTMLDivElement>) => {
+    event.currentTarget.style.removeProperty("--x");
+    event.currentTarget.style.removeProperty("--y");
+  };
+
+  return (
+    <div className="home-tilt" onPointerMove={follow} onPointerLeave={reset} onPointerCancel={reset}>
+      {children}
+    </div>
   );
 }
 
