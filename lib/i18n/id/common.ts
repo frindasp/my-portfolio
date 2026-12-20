@@ -91,6 +91,8 @@ export const common = {
     projectNotFound: "Proyek tidak ditemukan.",
     experienceNotFound: "Pengalaman tidak ditemukan.",
     present: "Saat ini",
+    viewItem: "Lihat {title}",
+    moreCount: "+{count} lainnya",
   },
   messaging: {
     liveChat: "Chat Langsung",

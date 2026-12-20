@@ -4,6 +4,7 @@ import Link from "next/link"
 import { ArrowUpRight, Tag, Briefcase } from "lucide-react"
 import type { Portfolio } from "@/lib/types"
 import { cn } from "@/lib/utils"
+import { useTranslation } from "@/hooks/use-translation"
 
 interface PortfolioCardProps {
   portfolio: Portfolio
@@ -11,6 +12,7 @@ interface PortfolioCardProps {
 }
 
 export function PortfolioCard({ portfolio, priority }: PortfolioCardProps) {
+  const { t } = useTranslation()
   const images = portfolio.images || []
   const tags = portfolio.tags || []
   const coverImage = images.find((img) => img.isLogo)?.url || images[0]?.url
@@ -25,7 +27,7 @@ export function PortfolioCard({ portfolio, priority }: PortfolioCardProps) {
       )}
     >
       <Link href={`/portfolio/${portfolio.id}`} className="absolute inset-0 z-10">
-        <span className="sr-only">View {portfolio.title}</span>
+        <span className="sr-only">{t.common.public.viewItem.replace("{title}", portfolio.title)}</span>
       </Link>
 
       {/* Cover image */}
@@ -56,7 +58,7 @@ export function PortfolioCard({ portfolio, priority }: PortfolioCardProps) {
         {/* Image count badge */}
         {images.length > 1 && (
           <div className="absolute bottom-2 right-2 bg-black/50 text-white text-xs px-2 py-0.5 rounded-full backdrop-blur-sm z-20">
-            +{images.length - 1} more
+            {t.common.public.moreCount.replace("{count}", String(images.length - 1))}
           </div>
         )}
       </div>

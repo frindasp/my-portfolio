@@ -91,6 +91,8 @@ export const common = {
     projectNotFound: "Project not found.",
     experienceNotFound: "Experience not found.",
     present: "Present",
+    viewItem: "View {title}",
+    moreCount: "+{count} more",
   },
   messaging: {
     liveChat: "Live Chat",
