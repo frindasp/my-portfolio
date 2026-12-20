@@ -22,17 +22,18 @@ import { pusherClient } from "@/lib/pusher";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { useMessagingStore } from "@/store/use-messaging-store";
-
-const sidebarItems = [
-  { name: "Overview", href: "/dashboard", icon: LayoutDashboard },
-  { name: "Verification Codes", href: "/dashboard/otp", icon: ShieldCheck, adminOnly: true },
-  { name: "Chat", href: "/dashboard/chat", icon: MessageSquare },
-  { name: "Settings", href: "/dashboard/settings/profile", icon: Settings },
-];
+import { useTranslation } from "@/hooks/use-translation";
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
+  const { t_dashboard } = useTranslation();
+  const sidebarItems = [
+    { name: t_dashboard.sidebar.overview, key: "overview", href: "/dashboard", icon: LayoutDashboard },
+    { name: t_dashboard.sidebar.otp, key: "otp", href: "/dashboard/otp", icon: ShieldCheck, adminOnly: true },
+    { name: t_dashboard.sidebar.chat, key: "chat", href: "/dashboard/chat", icon: MessageSquare },
+    { name: t_dashboard.sidebar.settings, key: "settings", href: "/dashboard/settings/profile", icon: Settings },
+  ];
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [currentUser, setCurrentUser] = useState<any>(null);
   const [checkingAuth, setCheckingAuth] = useState(true);
@@ -108,7 +109,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       <div className="flex h-[calc(100dvh-73px-3rem)] w-full max-w-full items-center justify-center overflow-hidden bg-background">
         <div className="flex flex-col items-center gap-4">
           <Zap className="h-10 w-10 animate-pulse text-primary" />
-          <p className="text-sm font-medium animate-pulse text-muted-foreground tracking-widest uppercase">Initializing Dashboard...</p>
+          <p className="text-sm font-medium animate-pulse text-muted-foreground tracking-widest uppercase">{t_dashboard.initializing}</p>
         </div>
       </div>
     );
@@ -131,7 +132,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           {sidebarItems
             .filter(item => !item.adminOnly || (currentUser?.Role as any)?.name === "Admin")
             .map((item) => {
-              const isActive = pathname === item.href || (item.name === "Settings" && (pathname?.startsWith("/dashboard/settings") ?? false));
+              const isActive = pathname === item.href || (item.key === "settings" && (pathname?.startsWith("/dashboard/settings") ?? false));
               return (
               <Link
                 key={item.href}
@@ -145,7 +146,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               >
                 <item.icon className={cn("h-5 w-5", isActive ? "" : "group-hover:scale-110 transition-transform")} />
                 <span className="flex-1">{item.name}</span>
-                {item.name === "Chat" && unreadCount > 0 && (
+                {item.key === "chat" && unreadCount > 0 && (
                   <span className="h-5 min-w-5 px-1 flex items-center justify-center rounded-full bg-red-500 text-[9px] font-black text-white shadow-lg animate-pulse border-2 border-white/20">
                     {unreadCount}
                   </span>
@@ -180,7 +181,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             className="w-full justify-start gap-3 rounded-xl text-red-500 hover:bg-red-500/10 hover:text-red-500"
           >
             <LogOut className="h-5 w-5" />
-            Logout
+            {t_dashboard.sidebar.logout}
           </Button>
         </div>
       </aside>
@@ -207,7 +208,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                className="h-10 px-3 rounded-xl text-red-500 hover:bg-red-500/10 hover:text-red-500 text-xs font-bold"
              >
                <LogOut className="h-4 w-4 mr-2" />
-               Logout
+               {t_dashboard.sidebar.logout}
              </Button>
           </div>
           <Button variant="ghost" size="icon" onClick={() => setIsSidebarOpen(false)} className="rounded-xl">
@@ -224,12 +225,12 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               onClick={() => setIsSidebarOpen(false)}
               className={cn(
                 "flex items-center gap-4 px-4 py-4 rounded-2xl text-base font-medium",
-                (pathname === item.href || (item.name === "Settings" && (pathname?.startsWith("/dashboard/settings") ?? false))) ? "bg-primary text-primary-foreground" : "text-muted-foreground"
+                (pathname === item.href || (item.key === "settings" && (pathname?.startsWith("/dashboard/settings") ?? false))) ? "bg-primary text-primary-foreground" : "text-muted-foreground"
               )}
             >
               <item.icon className="h-5 w-5" />
               <span className="flex-1">{item.name}</span>
-              {item.name === "Chat" && unreadCount > 0 && (
+              {item.key === "chat" && unreadCount > 0 && (
                 <span className="h-6 w-6 flex items-center justify-center rounded-full bg-red-500 text-[10px] font-black text-white shadow-lg">
                   {unreadCount}
                 </span>
@@ -242,7 +243,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             className="w-full justify-start gap-4 px-4 py-4 rounded-2xl text-red-500"
           >
             <LogOut className="h-5 w-5" />
-            Logout
+            {t_dashboard.sidebar.logout}
           </Button>
         </nav>
       </div>

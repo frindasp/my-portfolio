@@ -7,9 +7,11 @@ import { Combobox } from "@/components/ui/combobox";
 import { Button } from "@/components/ui/button";
 import { GlassActionButton } from "@/components/liquid-glass/glass-action-button";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "@/hooks/use-translation";
 
 export default function ThemeSettingsPage() {
   const { theme, switchTheme } = useThemeSwitch();
+  const { t } = useTranslation();
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -19,9 +21,9 @@ export default function ThemeSettingsPage() {
   if (!mounted) return null;
 
   const themeOptions = [
-    { value: "light", label: "Light Theme (Terang)" },
-    { value: "dark", label: "Dark Theme (Gelap)" },
-    { value: "system", label: "System Default (Otomatis)" },
+    { value: "light", label: t.settings.theme.lightLabel },
+    { value: "dark", label: t.settings.theme.darkLabel },
+    { value: "system", label: t.settings.theme.systemLabel },
     { value: "liquid-glass-light", label: "Liquid Glass Light" },
     { value: "liquid-glass-dark", label: "Liquid Glass Dark" },
     { value: "liquid-glass-system", label: "Liquid Glass System" },
@@ -35,24 +37,24 @@ export default function ThemeSettingsPage() {
       <div>
         <h1 className="text-3xl font-black italic uppercase tracking-tight flex items-center gap-3">
           <Palette className="h-8 w-8 text-primary" />
-          Theme Settings
+          {t.settings.theme.title}
         </h1>
         <p className="text-muted-foreground text-xs font-bold uppercase tracking-widest mt-1">
-          Sesuaikan skema tema warna dan tampilan aplikasi
+          {t.settings.theme.subtitle}
         </p>
       </div>
 
       <div className="space-y-6">
         <div className="space-y-3">
           <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-            Pilih Tema (Combobox Autocomplete)
+            {t.settings.theme.label}
           </label>
           <Combobox
             options={themeOptions}
             value={theme}
             onChange={(val) => switchTheme(val)}
-            placeholder="Pilih tema tampilan..."
-            searchPlaceholder="Cari tema..."
+            placeholder={t.settings.theme.placeholder}
+            searchPlaceholder={t.settings.theme.searchPlaceholder}
             className="w-full h-11"
           />
         </div>
@@ -73,7 +75,7 @@ export default function ThemeSettingsPage() {
               )}
             >
               <Sun className="h-6 w-6 text-amber-500" />
-              <span className="text-xs font-bold">Light</span>
+              <span className="text-xs font-bold">{t.settings.theme.light}</span>
             </Button>
 
             <Button
@@ -86,7 +88,7 @@ export default function ThemeSettingsPage() {
               )}
             >
               <Moon className="h-6 w-6 text-indigo-400" />
-              <span className="text-xs font-bold">Dark</span>
+              <span className="text-xs font-bold">{t.settings.theme.dark}</span>
             </Button>
 
             <Button
@@ -99,7 +101,7 @@ export default function ThemeSettingsPage() {
               )}
             >
               <Monitor className="h-6 w-6 text-emerald-400" />
-              <span className="text-xs font-bold">System</span>
+              <span className="text-xs font-bold">{t.settings.theme.system}</span>
             </Button>
           </div>
         </div>

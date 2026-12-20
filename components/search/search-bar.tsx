@@ -8,10 +8,12 @@ import Link from "next/link"
 import { useClickAway } from "react-use"
 
 import { Dialog, DialogContent } from "@/components/ui/dialog"
+import { useTranslation } from "@/hooks/use-translation"
 
 const INDEX_NAME = "portfolio_search"
 
 export function AlgoliaSearch() {
+  const { t } = useTranslation()
   const [isOpen, setIsOpen] = useState(false)
   const [query, setQuery] = useState("")
   const [results, setResults] = useState<any[]>([])
@@ -88,7 +90,7 @@ export function AlgoliaSearch() {
         className="flex items-center gap-2 px-3 py-1.5 text-sm text-muted-foreground border rounded-full bg-muted/50 hover:bg-muted hover:text-foreground transition-all duration-200"
       >
         <SearchIcon className="w-4 h-4" />
-        <span className="hidden sm:inline">Search...</span>
+        <span className="hidden sm:inline">{t.common.nav.search}</span>
         <kbd className="hidden sm:inline-flex h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium opacity-100">
           <span className="text-xs">⌘</span>K
         </kbd>

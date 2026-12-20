@@ -4,18 +4,20 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { User, Image, KeyRound, Palette, Globe, History } from "lucide-react";
 import { cn } from "@/lib/utils";
-
-const settingTabs = [
-  { name: "Profile", href: "/dashboard/settings/profile", icon: User },
-  { name: "Avatar", href: "/dashboard/settings/avatar", icon: Image },
-  { name: "Password", href: "/dashboard/settings/password", icon: KeyRound },
-  { name: "Theme", href: "/dashboard/settings/theme", icon: Palette },
-  { name: "Language", href: "/dashboard/settings/language", icon: Globe },
-  { name: "History", href: "/dashboard/settings/history", icon: History },
-];
+import { useTranslation } from "@/hooks/use-translation";
 
 export default function SettingsLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const { t } = useTranslation();
+
+  const settingTabs = [
+    { name: t.settings.tabs.profile, href: "/dashboard/settings/profile", icon: User },
+    { name: t.settings.tabs.avatar, href: "/dashboard/settings/avatar", icon: Image },
+    { name: t.settings.tabs.password, href: "/dashboard/settings/password", icon: KeyRound },
+    { name: t.settings.tabs.theme, href: "/dashboard/settings/theme", icon: Palette },
+    { name: t.settings.tabs.language, href: "/dashboard/settings/language", icon: Globe },
+    { name: t.settings.tabs.history, href: "/dashboard/settings/history", icon: History },
+  ];
 
   return (
     <div className="flex flex-col h-full min-h-0 gap-4 max-w-6xl w-full mx-auto">

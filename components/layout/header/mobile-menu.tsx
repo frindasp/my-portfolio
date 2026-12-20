@@ -10,23 +10,32 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { navItems } from "./nav-items";
 import { AlgoliaSearch } from "@/components/search/search-bar";
+import { useTranslation } from "@/hooks/use-translation";
 
 type Props = { user: any };
 
 export function MobileMenu({ user }: Props) {
   const router = useRouter();
+  const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
+
+  const labelMap: Record<string, string> = {
+    "/": t.common.nav.home,
+    "/about": t.common.nav.about,
+    "/experience": t.common.nav.experience,
+    "/portfolio": t.common.nav.portfolio,
+  };
 
   const handleLogout = () => {
     startTransition(async () => {
       try {
         await logout();
-        toast.success("Logged out");
+        toast.success(t.common.auth.loggedOut);
         setIsOpen(false);
         router.push("/login");
       } catch {
-        toast.error("Failed to logout");
+        toast.error(t.common.auth.logoutFailed);
       }
     });
   };
@@ -50,7 +59,7 @@ export function MobileMenu({ user }: Props) {
                 href={item.href}
                 className="text-2xl font-bold"
                 onClick={() => setIsOpen(false)}>
-                {item.label}
+                {labelMap[item.href] || item.label}
               </Link>
             ))}
             <div className="pt-8 border-t">
@@ -59,7 +68,7 @@ export function MobileMenu({ user }: Props) {
                 className="flex items-center gap-3 p-4 rounded-2xl border font-semibold"
                 onClick={() => setIsOpen(false)}>
                 {user ? <LayoutDashboard className="h-5 w-5" /> : <LogIn className="h-5 w-5" />}
-                {user ? "Dashboard" : "Sign In"}
+                {user ? t.common.nav.dashboard : t.common.nav.signIn}
               </Link>
             </div>
           </nav>
@@ -71,7 +80,7 @@ export function MobileMenu({ user }: Props) {
               disabled={isPending}
               className="mt-auto mb-3 justify-start rounded-2xl px-4 py-6 text-red-500 hover:bg-red-500/10 hover:text-red-500">
               <LogOut className="h-5 w-5" />
-              {isPending ? "Logging out..." : "Logout"}
+              {isPending ? t.common.nav.loggingOut : t.common.nav.logout}
             </Button>
           )}
         </SheetContent>

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import { Outfit } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { HeaderIndex } from "@/components/layout/header";
@@ -18,6 +19,8 @@ const geistMono = localFont({
   variable: "--font-geist-mono",
   weight: "100 900",
 });
+
+const outfit = Outfit({ subsets: ["latin"], variable: "--font-outfit" });
 
 // export const metadata: Metadata = {
 //   title: "Create Next App",
@@ -59,10 +62,10 @@ export default function RootLayout({
           "neo-brutalism-system",
         ]}>
         <body
-          className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
+          className={`${geistSans.variable} ${geistMono.variable} ${outfit.variable} antialiased`}>
             <QueryProvider>
             <HeaderIndex />
-            <main className="container mx-auto px-4 py-6 lg:px-24">
+            <main className="container mx-auto px-4 py-6 lg:px-24 has-[[data-full-bleed]]:max-w-none has-[[data-full-bleed]]:p-0">
               {children}
             </main>
             <FloatingLiveChat />

@@ -12,8 +12,10 @@ import {
   resetPassword,
 } from "@/app/actions/auth";
 import { toast } from "sonner";
+import { useTranslation } from "@/hooks/use-translation";
 
 export default function PasswordSettingsPage() {
+  const { t } = useTranslation();
   const [hasPassword, setHasPassword] = useState<boolean | null>(null);
   const [userEmail, setUserEmail] = useState("");
   const [currentPassword, setCurrentPassword] = useState("");
@@ -36,17 +38,17 @@ export default function PasswordSettingsPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if ((hasPassword && !currentPassword) || !newPassword || !confirmPassword) {
-      toast.error("Semua kolom harus diisi");
+      toast.error(t.settings.password.allRequired);
       return;
     }
 
     if (newPassword !== confirmPassword) {
-      toast.error("Konfirmasi password baru tidak cocok");
+      toast.error(t.settings.password.mismatch);
       return;
     }
 
     if (newPassword.length < 6) {
-      toast.error("Password baru minimal 6 karakter");
+      toast.error(t.settings.password.tooShort);
       return;
     }
 
@@ -57,13 +59,13 @@ export default function PasswordSettingsPage() {
         newPassword,
       });
       if (res.success) {
-        toast.success(hasPassword ? "Password berhasil diperbarui!" : "Password berhasil dibuat!");
+        toast.success(hasPassword ? t.settings.password.success : "Password berhasil dibuat!");
         setHasPassword(true);
         setCurrentPassword("");
         setNewPassword("");
         setConfirmPassword("");
       } else {
-        toast.error(res.error || "Gagal menyimpan password");
+        toast.error(res.error || t.settings.password.failed);
       }
     } finally {
       setLoading(false);
@@ -158,7 +160,7 @@ export default function PasswordSettingsPage() {
           {forgotMode
             ? "Reset Password"
             : hasPassword
-            ? "Password Settings"
+            ? t.settings.password.title
             : "Buat Password Baru"}
         </h1>
         <p className="text-muted-foreground text-xs font-bold uppercase tracking-widest mt-1">
@@ -167,7 +169,7 @@ export default function PasswordSettingsPage() {
               ? "Masukkan password baru untuk akun Anda"
               : "Verifikasi kode OTP sebelum membuat password baru"
             : hasPassword
-            ? "Ubah kata sandi akun Anda untuk menjaga keamanan akses"
+            ? t.settings.password.subtitle
             : "Buat kata sandi untuk akun Anda"}
         </p>
       </div>
@@ -210,25 +212,25 @@ export default function PasswordSettingsPage() {
               <>
                 <div className="space-y-2">
                   <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                    Password Baru
+                    {t.settings.password.new}
                   </label>
                   <Input
                     type="password"
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
-                    placeholder="Minimal 6 karakter"
+                    placeholder={t.settings.password.newPlaceholder}
                     className="rounded-xl h-11 text-sm bg-background/50"
                   />
                 </div>
                 <div className="space-y-2">
                   <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                    Konfirmasi Password Baru
+                    {t.settings.password.confirm}
                   </label>
                   <Input
                     type="password"
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
-                    placeholder="Ulangi password baru"
+                    placeholder={t.settings.password.confirmPlaceholder}
                     className="rounded-xl h-11 text-sm bg-background/50"
                   />
                 </div>
@@ -250,7 +252,7 @@ export default function PasswordSettingsPage() {
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                    Password Saat Ini
+                    {t.settings.password.current}
                   </label>
                   <button
                     type="button"
@@ -258,7 +260,7 @@ export default function PasswordSettingsPage() {
                     disabled={loading}
                     className="text-xs text-primary hover:underline font-bold"
                   >
-                    Lupa Password?
+                    {t.common.auth.forgotPassword}
                   </button>
                 </div>
                 <Input
@@ -273,26 +275,26 @@ export default function PasswordSettingsPage() {
 
             <div className="space-y-2">
               <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                {hasPassword ? "Password Baru" : "Password"}
+                {hasPassword ? t.settings.password.new : t.common.auth.password}
               </label>
               <Input
                 type="password"
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                placeholder="Minimal 6 karakter"
+                placeholder={t.settings.password.newPlaceholder}
                 className="rounded-xl h-11 text-sm bg-background/50"
               />
             </div>
 
             <div className="space-y-2">
               <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                {hasPassword ? "Konfirmasi Password Baru" : "Konfirmasi Password"}
+                {hasPassword ? t.settings.password.confirm : t.common.auth.confirmPassword}
               </label>
               <Input
                 type="password"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                placeholder={hasPassword ? "Ulangi password baru" : "Ulangi password"}
+                placeholder={t.settings.password.confirmPlaceholder}
                 className="rounded-xl h-11 text-sm bg-background/50"
               />
             </div>
@@ -303,7 +305,7 @@ export default function PasswordSettingsPage() {
               className="w-full sm:w-auto rounded-xl font-bold h-11 px-8 text-xs uppercase tracking-wider"
             >
               {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Check className="h-4 w-4 mr-2" />}
-              {hasPassword ? "Perbarui Password" : "Buat Password"}
+              {hasPassword ? t.settings.password.submit : "Buat Password"}
             </Button>
           </form>
         )}

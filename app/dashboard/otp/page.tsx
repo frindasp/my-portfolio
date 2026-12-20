@@ -7,8 +7,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import { formatDistanceToNow } from "date-fns";
+import { useTranslation } from "@/hooks/use-translation";
 
 export default function OTPManagementPage() {
+  const { t_dashboard } = useTranslation();
   const [tokens, setTokens] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
@@ -43,16 +45,16 @@ export default function OTPManagementPage() {
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b pb-8">
         <div className="space-y-1">
           <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent">
-            Verification Codes
+            {t_dashboard.otp.title}
           </h1>
-          <p className="text-sm sm:text-base text-muted-foreground font-medium">Manage and provide OTP codes to users.</p>
+          <p className="text-sm sm:text-base text-muted-foreground font-medium">{t_dashboard.otp.subtitle}</p>
         </div>
         
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
           <div className="relative flex-1 sm:w-64">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input 
-              placeholder="Search email or code..." 
+              placeholder={t_dashboard.otp.searchPlaceholder}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="pl-10 h-11 rounded-xl bg-card border-muted focus:ring-primary/20"
@@ -65,7 +67,7 @@ export default function OTPManagementPage() {
             className="h-11 rounded-xl font-bold bg-card border-muted hover:bg-muted transition-all"
           >
             {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <RefreshCw className="h-4 w-4 mr-2" />}
-            Refresh
+            {t_dashboard.otp.refresh}
           </Button>
         </div>
       </div>
@@ -73,20 +75,20 @@ export default function OTPManagementPage() {
       {loading && tokens.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-20 gap-4">
           <Loader2 className="h-10 w-10 animate-spin text-primary" />
-          <p className="text-muted-foreground font-medium animate-pulse">Fetching latest codes...</p>
+          <p className="text-muted-foreground font-medium animate-pulse">{t_dashboard.otp.loading}</p>
         </div>
       ) : tokens.length === 0 ? (
         <div className="bg-card border-2 border-dashed rounded-3xl p-8 sm:p-12 text-center space-y-4">
           <div className="mx-auto h-14 w-14 sm:h-16 sm:w-16 bg-muted rounded-2xl flex items-center justify-center mb-4">
              <Key className="h-7 w-7 sm:h-8 sm:w-8 text-muted-foreground" />
           </div>
-          <h3 className="text-lg sm:text-xl font-bold">No active codes found</h3>
-          <p className="text-sm text-muted-foreground max-w-sm mx-auto">When users request a login or password reset, their codes will appear here.</p>
+          <h3 className="text-lg sm:text-xl font-bold">{t_dashboard.otp.noCodes}</h3>
+          <p className="text-sm text-muted-foreground max-w-sm mx-auto">{t_dashboard.otp.noCodesDesc}</p>
         </div>
       ) : filteredTokens.length === 0 ? (
         <div className="bg-card border rounded-3xl p-8 sm:p-12 text-center space-y-4">
-          <p className="text-muted-foreground font-medium">No results matching "{search}"</p>
-          <Button variant="link" onClick={() => setSearch("")} className="font-bold">Clear search</Button>
+          <p className="text-muted-foreground font-medium">{t_dashboard.otp.noMatch} "{search}"</p>
+          <Button variant="link" onClick={() => setSearch("")} className="font-bold">{t_dashboard.otp.clearSearch}</Button>
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 pb-12">
@@ -102,17 +104,17 @@ export default function OTPManagementPage() {
                       <Mail className={`h-5 w-5 sm:h-6 sm:w-6 ${isExpired ? 'text-muted-foreground' : 'text-primary'}`} />
                    </div>
                    {isExpired ? (
-                      <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-widest text-red-500 bg-red-500/10 px-3 py-1 rounded-full">Expired</span>
+                      <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-widest text-red-500 bg-red-500/10 px-3 py-1 rounded-full">{t_dashboard.otp.expired}</span>
                    ) : (
                       <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-widest text-emerald-500 bg-emerald-500/10 px-3 py-1 rounded-full flex items-center">
-                        <Clock className="h-3 w-3 mr-1" /> Active
+                        <Clock className="h-3 w-3 mr-1" /> {t_dashboard.otp.active}
                       </span>
                    )}
                 </div>
 
                 <div className="space-y-4">
                   <div>
-                    <p className="text-[9px] sm:text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-1">User Email</p>
+                    <p className="text-[9px] sm:text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-1">{t_dashboard.otp.userEmail}</p>
                     <p className="text-base sm:text-lg font-bold truncate leading-none">{token.email}</p>
                   </div>
 
@@ -147,8 +149,8 @@ export default function OTPManagementPage() {
          <div className="bg-amber-500/10 border border-amber-500/20 rounded-2xl p-6 flex items-start gap-4">
             <ShieldAlert className="h-6 w-6 text-amber-500 flex-shrink-0" />
             <div>
-               <h4 className="font-bold text-amber-500">Admin Security Protocol</h4>
-               <p className="text-sm text-amber-700 font-medium">Please verify the user's identity before providing the code. Never share these codes with unauthorized individuals.</p>
+               <h4 className="font-bold text-amber-500">{t_dashboard.otp.protocolTitle}</h4>
+               <p className="text-sm text-amber-700 font-medium">{t_dashboard.otp.protocolDesc}</p>
             </div>
          </div>
       )}

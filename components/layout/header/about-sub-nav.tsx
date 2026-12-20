@@ -4,15 +4,17 @@ import { usePathname } from "next/navigation";
 import { useAboutTab, type AboutTab } from "@/store/about-tab-store";
 import { User, Briefcase } from "lucide-react";
 import { cn } from "@/lib/utils";
-
-const tabs: { id: AboutTab; label: string; icon: React.ElementType }[] = [
-  { id: "about", label: "About", icon: User },
-  { id: "experience", label: "Experience", icon: Briefcase },
-];
+import { useTranslation } from "@/hooks/use-translation";
 
 export function AboutSubNav() {
   const pathname = usePathname();
   const { activeTab, setActiveTab } = useAboutTab();
+  const { t } = useTranslation();
+
+  const tabs: { id: AboutTab; label: string; icon: React.ElementType }[] = [
+    { id: "about", label: t.common.nav.about, icon: User },
+    { id: "experience", label: t.common.nav.experience, icon: Briefcase },
+  ];
 
   // Only render on /about page
   if (!pathname || !pathname.startsWith("/about")) return null;

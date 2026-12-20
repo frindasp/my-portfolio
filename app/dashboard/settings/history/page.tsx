@@ -5,10 +5,12 @@ import { getHistoryActivities } from "@/app/actions/history";
 import { Combobox } from "@/components/ui/combobox";
 import { History as HistoryIcon } from "lucide-react";
 import { format } from "date-fns";
+import { useTranslation } from "@/hooks/use-translation";
 
 const PAGE_SIZES = [10, 20, 40, 80, 100];
 
 export default function SettingsHistoryPage() {
+  const { t } = useTranslation();
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [loading, setLoading] = useState(true);
@@ -34,15 +36,15 @@ export default function SettingsHistoryPage() {
         <div>
           <h1 className="text-3xl font-black italic uppercase tracking-tight flex items-center gap-3">
             <HistoryIcon className="h-8 w-8 text-primary" />
-            History Activity
+            {t.settings.history.title}
           </h1>
           <p className="text-muted-foreground text-xs font-bold uppercase tracking-widest mt-1">
-            Riwayat log aktivitas autentikasi dan akun Anda
+            {t.settings.history.subtitle}
           </p>
         </div>
 
         <div className="flex items-center gap-2 text-sm bg-card border px-3 py-1.5 rounded-2xl">
-          <span className="text-muted-foreground text-xs font-semibold">Rows:</span>
+          <span className="text-muted-foreground text-xs font-semibold">{t.settings.history.rows}</span>
           <Combobox
             options={PAGE_SIZES.map((size) => ({ value: String(size), label: String(size) }))}
             value={String(pageSize)}
@@ -61,25 +63,25 @@ export default function SettingsHistoryPage() {
         <table className="w-full text-left text-xs">
           <thead className="sticky top-0 z-10 bg-card/95 backdrop-blur-sm font-bold uppercase tracking-wider text-muted-foreground border-b text-[10px]">
             <tr>
-              <th className="p-4">Waktu</th>
-              <th className="p-4">Action</th>
-              <th className="p-4">Deskripsi</th>
-              <th className="p-4">Device</th>
-              <th className="p-4">Lokasi</th>
-              <th className="p-4">IP</th>
+              <th className="p-4">{t.settings.history.time}</th>
+              <th className="p-4">{t.settings.history.action}</th>
+              <th className="p-4">{t.settings.history.description}</th>
+              <th className="p-4">{t.settings.history.device}</th>
+              <th className="p-4">{t.settings.history.location}</th>
+              <th className="p-4">{t.settings.history.ip}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
             {loading ? (
               <tr>
                 <td colSpan={6} className="p-8 text-center text-muted-foreground">
-                  Memuat data riwayat...
+                  {t.settings.history.loading}
                 </td>
               </tr>
             ) : data.items.length === 0 ? (
               <tr>
                 <td colSpan={6} className="p-8 text-center text-muted-foreground">
-                  Belum ada riwayat aktivitas.
+                  {t.settings.history.empty}
                 </td>
               </tr>
             ) : (

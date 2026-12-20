@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { getCurrentUser } from "@/app/actions/auth";
 import { DesktopAuthLink } from "./auth-link";
 import { DesktopNav } from "./desktop-nav";
+import { HomeHeader } from "./home-header";
 import { MobileMenu } from "./mobile-menu";
 import { AlgoliaSearch } from "@/components/search/search-bar";
 
@@ -15,6 +16,8 @@ export function HeaderIndex() {
   useEffect(() => {
     getCurrentUser().then(setUser);
   }, [pathname]);
+
+  if (pathname === "/") return <HomeHeader user={user} />;
 
   return (
     <header className="sticky top-0 z-[60] backdrop-blur-md border-b bg-background/80">

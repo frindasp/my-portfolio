@@ -67,6 +67,7 @@ export interface Portfolio {
   experienceId?: string | null
   order: number
   isPublished: boolean
+  behanceUrl?: string | null
   createdAt: string
   updatedAt: string
   experience?: PortfolioExperience | null

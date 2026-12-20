@@ -6,8 +6,10 @@ import { Camera, Loader2, User, Check, RefreshCw, Upload, Link as LinkIcon, Imag
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useTranslation } from "@/hooks/use-translation";
 
 export default function AvatarSettingsPage() {
+  const { t } = useTranslation();
   const [user, setUser] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [avatarUploading, setAvatarUploading] = useState(false);
@@ -102,10 +104,10 @@ export default function AvatarSettingsPage() {
       <div>
         <h1 className="text-3xl font-black italic uppercase tracking-tight flex items-center gap-3">
           <ImageIcon className="h-8 w-8 text-primary" />
-          Avatar Settings
+          {t.settings.avatar.title}
         </h1>
         <p className="text-muted-foreground text-xs font-bold uppercase tracking-widest mt-1">
-          Kelola foto profil akun Anda via ImageKit atau direct URL
+          {t.settings.avatar.subtitle}
         </p>
       </div>
 
@@ -160,7 +162,7 @@ export default function AvatarSettingsPage() {
                 className="rounded-xl text-xs font-bold"
               >
                 <Upload className="h-3.5 w-3.5 mr-2" />
-                Upload ke ImageKit
+                {t.settings.avatar.uploadBtn}
               </Button>
             </div>
           </div>
@@ -170,7 +172,7 @@ export default function AvatarSettingsPage() {
         <div className="space-y-4">
           <h4 className="text-sm font-bold flex items-center gap-2">
             <LinkIcon className="h-4 w-4 text-primary" />
-            Gunakan URL Avatar Eksternal
+            {t.settings.avatar.externalUrlTitle}
           </h4>
           <div className="flex flex-col sm:flex-row gap-3">
             <Input
@@ -185,11 +187,11 @@ export default function AvatarSettingsPage() {
               className="rounded-xl font-bold text-xs h-10 px-6 shrink-0"
             >
               {avatarUploading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Check className="h-4 w-4 mr-2" />}
-              Simpan URL
+              {t.settings.avatar.saveUrl}
             </Button>
           </div>
           <p className="text-[11px] text-muted-foreground">
-            Jika Anda login menggunakan Google dan belum memiliki avatar khusus, URL avatar Google akan dihubungkan secara otomatis.
+            {t.settings.avatar.googleHint}
           </p>
         </div>
       </div>

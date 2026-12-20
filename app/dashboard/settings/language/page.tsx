@@ -10,10 +10,8 @@ export default function LanguageSettingsPage() {
   const { lang, setLang, t_lang } = useTranslation();
 
   const languages = [
-    { id: "id" as Language, name: "Bahasa Indonesia", flag: "🇮🇩" },
-    { id: "en" as Language, name: "English", flag: "🇺🇸" },
-    { id: "ja" as Language, name: "日本語", flag: "🇯🇵" },
-    { id: "zh" as Language, name: "中文", flag: "🇨🇳" },
+    { id: "id" as Language, name: t_lang.id.name, flag: "🇮🇩" },
+    { id: "en" as Language, name: t_lang.en.name, flag: "🇺🇸" },
   ];
 
   const languageOptions = languages.map((l) => ({
@@ -32,24 +30,24 @@ export default function LanguageSettingsPage() {
       <div>
         <h1 className="text-3xl font-black italic uppercase tracking-tight flex items-center gap-3">
           <Globe className="h-8 w-8 text-primary" />
-          Language Settings
+          {t_lang.title}
         </h1>
         <p className="text-muted-foreground text-xs font-bold uppercase tracking-widest mt-1">
-          Pilih bahasa preferensi antarmuka aplikasi
+          {t_lang.subtitle}
         </p>
       </div>
 
       <div className="space-y-6">
         <div className="space-y-3">
           <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-            Bahasa (Combobox Autocomplete)
+            {t_lang.label}
           </label>
           <Combobox
             options={languageOptions}
             value={lang}
             onChange={handleLanguageChange}
-            placeholder="Pilih bahasa..."
-            searchPlaceholder="Cari bahasa..."
+            placeholder={t_lang.placeholder}
+            searchPlaceholder={t_lang.searchPlaceholder}
             className="w-full h-11"
           />
         </div>
@@ -77,4 +75,3 @@ export default function LanguageSettingsPage() {
     </div>
   );
 }
-

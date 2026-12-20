@@ -372,3 +372,13 @@ html:is(.neo-brutalism-light, .neo-brutalism-dark, .neo-brutalism-system) button
   transform: translate(1px, 1px);
   box-shadow: 1px 1px 0px 0px hsl(var(--border));
 }
+
+@keyframes home-marquee {
+  to { transform: translateX(-50%); }
+}
+@keyframes home-reveal {
+  to { opacity: 0; }
+}
+@keyframes home-drift {
+  to { transform: scale(1.06); }
+}

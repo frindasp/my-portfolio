@@ -24,8 +24,10 @@ import { startAuthentication } from "@simplewebauthn/browser";
 import { Loader2, ArrowLeft, Mail, ShieldCheck, Key, Lock, Eye, EyeOff, Fingerprint, Smartphone, ChevronRight, ShieldAlert } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useProfileStore } from "@/store/use-profile-store";
+import { useTranslation } from "@/hooks/use-translation";
 
 function LoginForm() {
+  const { t } = useTranslation();
   const searchParams = useSearchParams();
   const router = useRouter();
   
@@ -461,15 +463,15 @@ function LoginForm() {
           <div className="space-y-6">
             <form onSubmit={mode === "password" ? handlePasswordLogin : mode === "otp" || mode === "register" ? handleRequestOTP : handleForgotPassword} className="space-y-4">
               <div className="space-y-2">
-                <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground ml-1">Email Address</label>
+                <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground ml-1">{t.common.auth.email}</label>
                 <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required className="rounded-xl h-12 bg-muted/30 focus:bg-background border-muted" disabled={loading} />
               </div>
 
               {mode === "password" && (
                 <div className="space-y-2">
                   <div className="flex justify-between items-center ml-1">
-                    <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Password</label>
-                    <button type="button" onClick={() => { setMode("forgot"); setStep(1); }} className="text-[10px] text-primary hover:underline font-bold">Lupa Password?</button>
+                    <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">{t.common.auth.password}</label>
+                    <button type="button" onClick={() => { setMode("forgot"); setStep(1); }} className="text-[10px] text-primary hover:underline font-bold">{t.common.auth.forgotPassword}</button>
                   </div>
                   <div className="relative">
                     <Input
@@ -493,7 +495,7 @@ function LoginForm() {
 
               <div className="space-y-3 pt-2">
                 <Button type="submit" className="w-full h-12 rounded-xl text-base font-bold shadow-lg shadow-primary/20 transition-all hover:scale-[1.02] active:scale-[0.98]" disabled={loading || !email}>
-                  {loading ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : (mode === "password" ? "Sign In" : mode === "register" ? "Request OTP" : "Send Code")}
+                  {loading ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : (mode === "password" ? t.common.auth.signIn : mode === "register" ? t.common.auth.sendOtp : t.common.auth.sendOtp)}
                 </Button>
                 
                 {mode === "forgot" && (

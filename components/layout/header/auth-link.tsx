@@ -18,24 +18,23 @@ import { logout } from "@/app/actions/auth";
 import { useRouter, usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
 import { toast } from "sonner";
-import { useState } from "react";
+import { useTranslation } from "@/hooks/use-translation";
 
 type Props = { user: any };
 
 export function DesktopAuthLink({ user }: Props) {
   const router = useRouter();
   const pathname = usePathname();
-  const { theme, setTheme } = useTheme();
-  const [lang, setLang] = useState("id");
+  const { t } = useTranslation();
 
   const handleLogout = async () => {
     try {
       await logout();
-      toast.success("Logged out successfully");
+      toast.success(t.common.auth.loggedOut);
       router.push(`/login?callbackUrl=${encodeURIComponent(pathname || "/dashboard")}`);
       router.refresh();
     } catch (error) {
-      toast.error("Failed to logout");
+      toast.error(t.common.auth.logoutFailed);
     }
   };
 
@@ -55,21 +54,21 @@ export function DesktopAuthLink({ user }: Props) {
           </button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-56 rounded-2xl p-2 shadow-xl border-primary/10">
-          <DropdownMenuLabel className="px-2 py-1.5 text-xs font-bold text-muted-foreground uppercase tracking-wider">Account</DropdownMenuLabel>
+          <DropdownMenuLabel className="px-2 py-1.5 text-xs font-bold text-muted-foreground uppercase tracking-wider">{t.common.nav.account}</DropdownMenuLabel>
           <Link href="/dashboard/profile">
             <DropdownMenuItem className="rounded-xl cursor-pointer gap-2 py-2.5">
               <User className="h-4 w-4 text-primary" />
-              <span>Profile</span>
+              <span>{t.common.nav.profile}</span>
             </DropdownMenuItem>
           </Link>
           
           <DropdownMenuSeparator className="bg-primary/5" />
           
-          <DropdownMenuLabel className="px-2 py-1.5 text-xs font-bold text-muted-foreground uppercase tracking-wider">Preferences</DropdownMenuLabel>
+          <DropdownMenuLabel className="px-2 py-1.5 text-xs font-bold text-muted-foreground uppercase tracking-wider">{t.common.nav.preferences}</DropdownMenuLabel>
           <Link href="/dashboard/settings">
             <DropdownMenuItem className="rounded-xl cursor-pointer gap-2 py-2.5">
               <Settings className="h-4 w-4 text-primary" />
-              <span>Settings</span>
+              <span>{t.common.nav.settings}</span>
             </DropdownMenuItem>
           </Link>
 
@@ -80,7 +79,7 @@ export function DesktopAuthLink({ user }: Props) {
             className="rounded-xl cursor-pointer gap-2 py-2.5 text-red-500 focus:text-red-500 focus:bg-red-500/5"
           >
             <LogOut className="h-4 w-4" />
-            <span>Logout</span>
+            <span>{t.common.nav.logout}</span>
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -90,7 +89,7 @@ export function DesktopAuthLink({ user }: Props) {
   return (
     <Link href="/login">
       <Button variant="outline" className="rounded-full px-6 hover:bg-primary hover:text-primary-foreground transition-all duration-300">
-        Login
+        {t.common.nav.login}
       </Button>
     </Link>
   );
