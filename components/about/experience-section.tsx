@@ -3,6 +3,7 @@
 import { MapPin, Calendar, Briefcase } from "lucide-react"
 import Link from "next/link"
 import type { Experience } from "@/lib/types"
+import { useTranslation } from "@/hooks/use-translation"
 
 function computePeriodLabel(startDate: string, endDate?: string | null): string {
   if (!startDate) return ""
@@ -31,11 +32,12 @@ interface ExperienceSectionProps {
 }
 
 export function ExperienceSection({ experiences }: ExperienceSectionProps) {
+  const { t } = useTranslation()
   if (experiences.length === 0) {
     return (
       <section className="text-center py-12 text-muted-foreground">
         <Briefcase className="w-10 h-10 mx-auto mb-3 opacity-40" />
-        <p>No experiences found.</p>
+        <p>{t.common.public.experienceNotFound}</p>
       </section>
     )
   }
@@ -44,7 +46,7 @@ export function ExperienceSection({ experiences }: ExperienceSectionProps) {
     <section>
       <div className="flex items-center gap-2 mb-8">
         <Briefcase className="w-5 h-5 text-muted-foreground" />
-        <h2 className="text-2xl font-semibold tracking-tight">Experiences</h2>
+        <h2 className="text-2xl font-semibold tracking-tight">{t.common.nav.experience}</h2>
       </div>
 
       <ol className="relative border-l border-border space-y-10 ml-3">

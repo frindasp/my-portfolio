@@ -1,6 +1,7 @@
 "use client";
 
 import { MapPin, Mail } from "lucide-react";
+import { useTranslation } from "@/hooks/use-translation";
 
 interface AboutSectionProps {
   location: string;
@@ -9,6 +10,7 @@ interface AboutSectionProps {
 }
 
 export function AboutSection({ location, email, content }: AboutSectionProps) {
+  const { t } = useTranslation();
   return (
     <section>
       <div className="flex items-center gap-2 text-sm text-muted-foreground mb-1">
@@ -16,7 +18,7 @@ export function AboutSection({ location, email, content }: AboutSectionProps) {
         <span>{location}</span>
       </div>
 
-      <h1 className="text-4xl font-bold tracking-tight mb-6">About</h1>
+      <h1 className="text-4xl font-bold tracking-tight mb-6">{t.common.nav.about}</h1>
 
       <div className="space-y-4 text-base leading-relaxed text-foreground/80">
         <div
