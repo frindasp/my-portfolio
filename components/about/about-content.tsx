@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { AboutSection } from "./about-section";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useTranslation } from "@/hooks/use-translation";
+import { pickLanguage } from "@/lib/bilingual";
 
 interface AboutData {
   about: {
@@ -24,7 +25,7 @@ async function fetchAboutData(): Promise<AboutData> {
 }
 
 export function AboutContent() {
-  const { t } = useTranslation();
+  const { lang, t } = useTranslation();
   const { data, isLoading, isError } = useQuery<AboutData>({
     queryKey: ["about"],
     queryFn: fetchAboutData,
@@ -33,7 +34,7 @@ export function AboutContent() {
 
   const location = data?.about?.location ?? "Jakarta, Indonesia";
   const email = data?.about?.email ?? "taufaniafrinda21@gmail.com";
-  const content = data?.about?.content ?? DEFAULT_CONTENT;
+  const content = pickLanguage(data?.about?.content ?? DEFAULT_CONTENT, lang);
 
   if (isLoading) {
     return (
