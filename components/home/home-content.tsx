@@ -8,6 +8,7 @@ import type { AboutData, Portfolio } from "@/lib/types";
 import { cn, getJson, shortName } from "@/lib/utils";
 import { FloorPlan, RoomScene } from "./room-scene";
 import { FitImage } from "@/components/portfolio/fit-image";
+import { useTranslation } from "@/hooks/use-translation";
 
 const wrap = "mx-auto w-full max-w-[1376px] px-6";
 const primaryBtn =
@@ -20,8 +21,6 @@ const h2 = "text-[32px] font-medium leading-[1.2] tracking-tight md:text-[44px]"
 const muted = "text-muted-foreground";
 
 const tools = ["SketchUp", "V-Ray", "Enscape", "D5 Render", "AutoCAD", "Photoshop"];
-
-const workflow = ["Full workflow", "Explore concepts", "Visualize", "Document & build"];
 
 const swatches = [
   "#c8a27c", "#8d6a4c", "#e6ddd0", "#5c6656", "#b5653f", "#d8d4cd",
@@ -49,6 +48,8 @@ function Monogram({ className }: { className?: string }) {
 }
 
 export function HomeContent() {
+  const { t } = useTranslation();
+  const h = t.home;
   const { data: portfolios = [], isLoading, isError } = useQuery<Portfolio[]>({
     queryKey: ["portfolios"],
     queryFn: () => getJson("/api/portfolios"),
@@ -83,26 +84,26 @@ export function HomeContent() {
 
       <section className={cn(wrap, "py-32 text-center md:py-52")}>
         <p className="text-2xl font-light leading-[1.5] md:text-[36px]">
-          Rooms are lived in. Drawings aren&apos;t.
-          <span className="block text-muted-foreground">What we design should feel right on both.</span>
+          {h.quote.line1}
+          <span className="block text-muted-foreground">{h.quote.line2}</span>
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-8 text-base">
-          <Link href="/about" className={cn(textLink, accent)}>My story <ArrowRight className="h-4 w-4" /></Link>
-          <Link href="/experience" className={textLink}>Where I&apos;ve worked <ArrowRight className="h-4 w-4" /></Link>
+          <Link href="/about" className={cn(textLink, accent)}>{h.quote.myStory} <ArrowRight className="h-4 w-4" /></Link>
+          <Link href="/experience" className={textLink}>{h.quote.whereWorked} <ArrowRight className="h-4 w-4" /></Link>
         </div>
       </section>
 
       <section className="bg-[radial-gradient(45%_55%_at_35%_105%,hsl(var(--glow-warm)/.65),transparent),radial-gradient(45%_60%_at_72%_105%,hsl(var(--glow-cool)/.7),transparent),radial-gradient(60%_95%_at_50%_105%,hsl(var(--brand)/.55),transparent)] bg-no-repeat px-6 pb-32 pt-24 text-center">
         <Monogram className="h-[84px] w-[84px] rotate-[20deg] rounded-[20px] text-[44px] shadow-[0_0_60px_rgba(110,90,255,.7)]" />
         <h2 className="mt-8 text-[44px] font-medium leading-[1.14] tracking-tight md:text-[72px]">
-          Pick your<br />starting point.
+          {h.cta.titleLine1}<br />{h.cta.titleLine2}
         </h2>
         <p className="mx-auto mt-6 max-w-[640px] text-lg leading-relaxed text-foreground/70 md:text-xl">
-          Browse the finished projects, or tell me about the space you want to change.
+          {h.cta.subtitle}
         </p>
         <div className="mt-10 flex flex-wrap justify-center gap-4 text-lg">
-          <Link href="/portfolio" className={cn(primaryBtn, "h-16 px-9")}>View Portfolio</Link>
-          <a href={`mailto:${email}`} className={cn(ghostBtn, "h-16 px-9")}>Email Me</a>
+          <Link href="/portfolio" className={cn(primaryBtn, "h-16 px-9")}>{h.cta.viewPortfolio}</Link>
+          <a href={`mailto:${email}`} className={cn(ghostBtn, "h-16 px-9")}>{h.cta.emailMe}</a>
         </div>
       </section>
     </div>
@@ -124,10 +125,12 @@ function Hero({
   roleCount: number;
   companies: string[];
 }) {
+  const { t } = useTranslation();
+  const h = t.home.hero;
   const stats = [
-    [projectCount || "–", "Published projects"],
-    [roleCount || "–", "Professional roles"],
-    ["64", "Room units inspected"],
+    [projectCount || "–", h.stats.publishedProjects],
+    [roleCount || "–", h.stats.professionalRoles],
+    ["64", h.stats.roomUnitsInspected],
   ];
 
   return (
@@ -135,22 +138,22 @@ function Hero({
       <div className={cn(wrap, "text-center")}>
         <p className="flex flex-wrap items-center justify-center gap-2 text-sm text-foreground/80">
           <Sparkle className="h-3 w-3 fill-current" />
-          {current ? `Now at ${current}` : "Interior Designer"} ·
+          {current ? h.nowAt.replace("{company}", current) : h.interiorDesigner} ·
           <Link href="/experience" className={cn(accent, "inline-flex items-center gap-1 hover:underline")}>
-            See experience <ArrowRight className="h-3.5 w-3.5" />
+            {h.seeExperience} <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </p>
         <h1 className="mt-7 bg-gradient-to-b from-foreground to-foreground/75 bg-clip-text pb-2 text-[44px] font-medium leading-[1.1] tracking-tight text-transparent md:text-[72px]">
-          Your Space. Reimagined.
+          {h.headline}
         </h1>
         <p className={cn(muted, "mx-auto mt-4 max-w-[680px] text-lg leading-relaxed md:text-xl")}>
-          Interior design and 3D visualization by Taufania Frinda — from site measurement to final render.
+          {h.subtitle}
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-3.5">
-          <Link href="/portfolio" className={cn(primaryBtn, "h-[50px] px-7")}>View Portfolio</Link>
-          <Link href="/about" className={cn(ghostBtn, "h-[50px] px-7")}>About Me <ArrowRight className="h-4 w-4" /></Link>
+          <Link href="/portfolio" className={cn(primaryBtn, "h-[50px] px-7")}>{h.viewPortfolio}</Link>
+          <Link href="/about" className={cn(ghostBtn, "h-[50px] px-7")}>{h.aboutMe} <ArrowRight className="h-4 w-4" /></Link>
         </div>
-        <p className="mt-5 text-sm text-muted-foreground">{location} · Interior design · Architecture</p>
+        <p className="mt-5 text-sm text-muted-foreground">{h.roleTags.replace("{location}", location)}</p>
       </div>
 
       <div className={cn(wrap, "mt-16")}>
@@ -162,7 +165,7 @@ function Hero({
         </div>
 
         <ul className="mt-8 flex flex-wrap justify-center gap-x-7 gap-y-2 text-sm font-medium text-foreground/80">
-          <li className="font-normal text-muted-foreground">Works with</li>
+          <li className="font-normal text-muted-foreground">{h.worksWith}</li>
           {tools.map((tool) => <li key={tool}>{tool}</li>)}
         </ul>
 
@@ -193,6 +196,9 @@ function Hero({
 }
 
 function Workflow({ portfolios }: { portfolios: Portfolio[] }) {
+  const { t } = useTranslation();
+  const w = t.home.workflow;
+  const workflowTabs = [w.tabs.full, w.tabs.concepts, w.tabs.visualize, w.tabs.document];
   const [tab, setTab] = useState(0);
   const card = (step: number) =>
     cn(
@@ -204,13 +210,13 @@ function Workflow({ portfolios }: { portfolios: Portfolio[] }) {
     <section className={cn(wrap, "py-24")}>
       <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
         <div>
-          <h2 className={h2}>Start with a space. Build from there.</h2>
+          <h2 className={h2}>{w.title}</h2>
           <p className={cn(muted, "mt-3 max-w-[540px] text-lg leading-snug")}>
-            Concept, visualization and drawings, handled by one designer and connected at every step.
+            {w.subtitle}
           </p>
         </div>
-        <div role="group" aria-label="Highlight a step" className="no-scrollbar flex gap-6 overflow-x-auto text-[15px]">
-          {workflow.map((label, i) => (
+        <div role="group" aria-label={w.highlightAria} className="no-scrollbar flex gap-6 overflow-x-auto text-[15px]">
+          {workflowTabs.map((label, i) => (
             <button
               key={label}
               type="button"
@@ -229,18 +235,18 @@ function Workflow({ portfolios }: { portfolios: Portfolio[] }) {
       <div className="mt-7 grid gap-4 md:grid-cols-2">
         <article className={cn(card(1), "grid gap-8 bg-card bg-[radial-gradient(80%_120%_at_85%_0,hsl(var(--brand)/.25),transparent_75%)] p-7 md:col-span-2 lg:grid-cols-2")}>
           <div className="flex flex-col items-start justify-center">
-            <p className={cn(accent, "text-sm")}>Space planning · Interior design</p>
-            <h3 className="mt-2 text-[28px] font-medium">Concept Design</h3>
+            <p className={cn(accent, "text-sm")}>{w.concept.eyebrow}</p>
+            <h3 className="mt-2 text-[28px] font-medium">{w.concept.title}</h3>
             <p className={cn(muted, "mt-2 max-w-[540px] leading-relaxed")}>
-              Measure the existing space, test layouts and settle the mood — before anything gets built.
+              {w.concept.desc}
             </p>
-            <Link href="/portfolio" className={cn(textLink, "mt-5")}>Explore projects <ArrowRight className="h-4 w-4" /></Link>
+            <Link href="/portfolio" className={cn(textLink, "mt-5")}>{w.concept.cta} <ArrowRight className="h-4 w-4" /></Link>
           </div>
           <div aria-hidden="true" className="flex h-[230px] gap-3 overflow-hidden rounded-xl bg-[#17181c] p-4 shadow-2xl">
             <div className="hidden w-[30%] flex-col gap-2 text-[11px] leading-snug text-white/60 sm:flex">
-              <span className="text-white/90">Design brief</span>
-              <span className="rounded-lg bg-white/[.07] p-2.5">A warm living room with more daylight and hidden storage.</span>
-              <span className="p-1">Layout options</span>
+              <span className="text-white/90">{w.concept.briefLabel}</span>
+              <span className="rounded-lg bg-white/[.07] p-2.5">{w.concept.briefSample}</span>
+              <span className="p-1">{w.concept.layoutOptions}</span>
               <span className="h-1.5 w-11/12 rounded bg-white/10" />
               <span className="h-1.5 w-4/5 rounded bg-white/10" />
               <span className="h-1.5 w-2/3 rounded bg-white/10" />
@@ -257,10 +263,10 @@ function Workflow({ portfolios }: { portfolios: Portfolio[] }) {
         <SmallCard
           className={card(2)}
           eyebrow="SketchUp · V-Ray · Enscape"
-          title="3D Visualization"
-          text="Realistic renders that show light, material and scale before work starts."
+          title={w.viz.title}
+          text={w.viz.desc}
           href="/portfolio"
-          cta="See renders">
+          cta={w.viz.cta}>
           <div className="absolute inset-4 overflow-hidden rounded-lg opacity-50 grayscale"><RoomScene variant={3} /></div>
           <div className="absolute inset-4 [clip-path:circle(44px_at_50%_50%)]"><RoomScene variant={3} /></div>
           <span className="absolute left-1/2 top-1/2 h-[90px] w-[90px] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white/80" />
@@ -268,10 +274,10 @@ function Workflow({ portfolios }: { portfolios: Portfolio[] }) {
         <SmallCard
           className={card(3)}
           eyebrow="AutoCAD"
-          title="Technical Drawing"
-          text="Measured plans and construction drawings a contractor can build from."
+          title={w.drawing.title}
+          text={w.drawing.desc}
           href="/experience"
-          cta="View experience">
+          cta={w.drawing.cta}>
           <FloorPlan className="absolute inset-0 h-full w-full p-5 text-brand-text" />
         </SmallCard>
 
@@ -279,9 +285,9 @@ function Workflow({ portfolios }: { portfolios: Portfolio[] }) {
           <span aria-hidden="true" className="grid grid-cols-3 gap-1">
             {swatches.slice(0, 9).map((color) => <i key={color} className="h-3 w-3 rounded-[3px]" style={{ background: color }} />)}
           </span>
-          <h3 className="font-medium">Site Supervision</h3>
-          <p className="min-w-[200px] flex-1 text-[15px] text-muted-foreground">Weekly progress, quality control and cost calculation on site.</p>
-          <Link href="/experience" className={cn(textLink, "text-[15px]")}>Explore site work <ArrowRight className="h-4 w-4" /></Link>
+          <h3 className="font-medium">{w.supervision.title}</h3>
+          <p className="min-w-[200px] flex-1 text-[15px] text-muted-foreground">{w.supervision.desc}</p>
+          <Link href="/experience" className={cn(textLink, "text-[15px]")}>{w.supervision.cta} <ArrowRight className="h-4 w-4" /></Link>
         </article>
       </div>
     </section>
@@ -319,9 +325,11 @@ function SmallCard({
 }
 
 function Profile({ location }: { location: string }) {
+  const { t } = useTranslation();
+  const p = t.home.profile;
   const rows = [
-    ["Residential", "Concept", "3D", "Drawings", "Site"],
-    ["Workplace", "Concept", "3D", "—", "Site"],
+    [p.rows.residential, p.rows.concept, p.rows.threeD, p.rows.drawings, p.rows.site],
+    [p.rows.workplace, p.rows.concept, p.rows.threeD, "—", p.rows.site],
   ];
 
   return (
@@ -332,25 +340,25 @@ function Profile({ location }: { location: string }) {
           <span aria-hidden="true" className="home-light absolute inset-0" />
           <div className="relative flex items-center justify-between text-sm">
             <span className="flex items-center gap-2.5 text-base font-medium"><Monogram className="h-6 w-6 rounded-full text-xs" /> Taufania</span>
-            <span className="opacity-85">Open to new projects</span>
+            <span className="opacity-85">{p.openToProjects}</span>
           </div>
           <div className="relative my-auto py-8">
             <h3 className="text-[32px] font-medium leading-tight">Taufania Frinda</h3>
             <p className="mt-2 max-w-[340px] leading-relaxed opacity-80">
-              Architecture graduate working as an Interior Designer. {location}.
+              {p.bio.replace("{location}", location)}
             </p>
           </div>
           <ul className="relative flex flex-wrap justify-between gap-3 border-t border-[color-mix(in_srgb,currentColor_22%,transparent)] pt-6 text-sm">
-            <li>Concept</li><li>3D Modeling</li><li>Drawings</li><li>Supervision</li>
+            <li>{p.tags.concept}</li><li>{p.tags.modeling}</li><li>{p.tags.drawings}</li><li>{p.tags.supervision}</li>
           </ul>
         </div>
       </TiltCard>
 
       <div className="max-w-[560px]">
-        <h2 className={h2}>One designer across concept and construction.</h2>
-        <p className={cn(muted, "mt-4")}>The same eye follows your project from first sketch to site.</p>
+        <h2 className={h2}>{p.title}</h2>
+        <p className={cn(muted, "mt-4")}>{p.subtitle}</p>
         <table className="mt-6 w-full table-fixed border-t text-left text-[15px]">
-          <caption className="sr-only">Services by project type</caption>
+          <caption className="sr-only">{p.tableCaption}</caption>
           <tbody>
             {rows.map(([name, ...cells]) => (
               <tr key={name} className="border-b">
@@ -361,8 +369,8 @@ function Profile({ location }: { location: string }) {
           </tbody>
         </table>
         <div className="mt-6 flex items-start justify-between gap-6 text-[15px]">
-          <p className="max-w-[330px] text-muted-foreground">Open to Interior Designer and Junior Architect opportunities.</p>
-          <Link href="/about" className={cn(textLink, accent, "shrink-0")}>More about me <ArrowRight className="h-4 w-4" /></Link>
+          <p className="max-w-[330px] text-muted-foreground">{p.openToRoles}</p>
+          <Link href="/about" className={cn(textLink, accent, "shrink-0")}>{p.moreAboutMe} <ArrowRight className="h-4 w-4" /></Link>
         </div>
       </div>
     </section>
@@ -420,27 +428,29 @@ function TiltCard({ children }: { children: ReactNode }) {
 }
 
 function Process({ email, cover }: { email: string; cover?: Portfolio }) {
+  const { t } = useTranslation();
+  const pr = t.home.process;
   const tags = [
-    ["C", "Client brief", "left-[34%] top-[10%]"],
-    ["D", "Interior design", "left-[6%] top-[40%]"],
-    ["S", "Site & build", "left-[38%] top-[70%]"],
+    ["C", pr.shared.clientBrief, "left-[34%] top-[10%]"],
+    ["D", pr.shared.interiorDesign, "left-[6%] top-[40%]"],
+    ["S", pr.shared.siteBuild, "left-[38%] top-[70%]"],
   ];
 
   return (
     <section className={cn(wrap, "pb-44 pt-24")}>
       <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
         <div>
-          <h2 className={h2}>My process, now your project&apos;s.</h2>
-          <p className={cn(muted, "mt-3 text-lg")}>Client, design and construction in one clear conversation.</p>
+          <h2 className={h2}>{pr.title}</h2>
+          <p className={cn(muted, "mt-3 text-lg")}>{pr.subtitle}</p>
         </div>
         <div className="flex items-center gap-6 text-[15px]">
-          <a href={`mailto:${email}`} className={cn(primaryBtn, "h-[42px] px-6")}>Start a project</a>
-          <Link href="/experience" className={textLink}>Experience</Link>
+          <a href={`mailto:${email}`} className={cn(primaryBtn, "h-[42px] px-6")}>{pr.startProject}</a>
+          <Link href="/experience" className={textLink}>{pr.experience}</Link>
         </div>
       </div>
 
       <div className="mt-12 grid gap-10 md:grid-cols-3 md:gap-8">
-        <ProcessItem title="Shared Direction" text="Brief, layout and site conditions agreed together, so nothing is lost in handoff.">
+        <ProcessItem title={pr.shared.title} text={pr.shared.desc}>
           <div className="h-full [mask-image:radial-gradient(closest-side,#000_60%,transparent)]"><RoomScene variant={2} /></div>
           {tags.map(([initial, label, position]) => (
             <span key={label} className={cn("absolute flex items-center gap-2", position)}>
@@ -450,8 +460,8 @@ function Process({ email, cover }: { email: string; cover?: Portfolio }) {
           ))}
         </ProcessItem>
 
-        <ProcessItem title="Material Library" text="Timber, stone, fabric and paint compared side by side for every room.">
-          <p className="border-b border-foreground/20 px-4 py-3 text-sm text-foreground/80">Materials</p>
+        <ProcessItem title={pr.materials.title} text={pr.materials.desc}>
+          <p className="border-b border-foreground/20 px-4 py-3 text-sm text-foreground/80">{pr.materials.header}</p>
           <div className="grid grid-cols-4 gap-4 p-4 [mask-image:linear-gradient(#000_55%,transparent)]">
             {swatches.map((color, i) => (
               <i key={color} className={cn("h-[68px] rounded-lg bg-gradient-to-br from-white/25 to-black/30", i === 2 && "outline outline-2 outline-offset-4 outline-brand")} style={{ backgroundColor: color }} />
@@ -461,11 +471,11 @@ function Process({ email, cover }: { email: string; cover?: Portfolio }) {
           <Cursor label="B" className="left-[24%] top-[64%]" />
         </ProcessItem>
 
-        <ProcessItem title="Visual Presentation" text="Materials, lighting and layout options presented as renders you can compare.">
+        <ProcessItem title={pr.presentation.title} text={pr.presentation.desc}>
           <div className="ml-[6%] mt-2 h-[210px] w-[86%] overflow-hidden rounded-xl border-[10px] border-[#d5d5da] bg-black"><Cover portfolio={cover} index={1} /></div>
           <div className="absolute bottom-2 right-0 w-[58%] bg-gradient-to-br from-[#4a4a50] to-[#2c2c31] text-[15px] text-white shadow-2xl">
-            <p className="bg-white/5 px-5 py-2.5 text-sm text-white/80">Options</p>
-            {["Material", "Lighting"].map((option) => (
+            <p className="bg-white/5 px-5 py-2.5 text-sm text-white/80">{pr.presentation.options}</p>
+            {[pr.presentation.material, pr.presentation.lighting].map((option) => (
               <p key={option} className="flex items-center gap-3 px-5 py-2.5">
                 <span className="flex h-[18px] w-[18px] items-center justify-center rounded bg-brand text-brand-foreground"><Check className="h-3 w-3" /></span>{option}
               </p>
@@ -497,6 +507,8 @@ function ProcessItem({ title, text, children }: { title: string; text: string; c
 }
 
 function Projects({ portfolios, isLoading, isError }: { portfolios: Portfolio[]; isLoading: boolean; isError: boolean }) {
+  const { t } = useTranslation();
+  const pj = t.home.projects;
   const track = useRef<HTMLDivElement>(null);
 
   const step = () => {
@@ -516,11 +528,11 @@ function Projects({ portfolios, isLoading, isError }: { portfolios: Portfolio[];
     <section className="bg-muted py-24">
       <div className={cn(wrap, "flex flex-col justify-between gap-6 md:flex-row md:items-end")}>
         <div>
-          <p className={cn(accent, "text-sm uppercase tracking-wide")}>Projects</p>
-          <h2 className="mt-4 text-[38px] font-medium leading-[1.2] tracking-tight md:text-[52px]">Every Room.<br />Any Scale.</h2>
+          <p className={cn(accent, "text-sm uppercase tracking-wide")}>{pj.eyebrow}</p>
+          <h2 className="mt-4 text-[38px] font-medium leading-[1.2] tracking-tight md:text-[52px]">{pj.titleLine1}<br />{pj.titleLine2}</h2>
         </div>
         <p className={cn(muted, "max-w-[540px] text-lg leading-relaxed md:text-xl md:leading-loose")}>
-          From studio apartments to house renovations, each space starts with how people will use it.
+          {pj.subtitle}
         </p>
       </div>
 
@@ -542,13 +554,13 @@ function Projects({ portfolios, isLoading, isError }: { portfolios: Portfolio[];
             ))}
           </div>
           <div className="mt-9 flex justify-center gap-4">
-            <button type="button" aria-label="Previous project" onClick={() => move(-1)} className={arrow}><ChevronLeft className="h-5 w-5" /></button>
-            <button type="button" aria-label="Next project" onClick={() => move(1)} className={arrow}><ChevronRight className="h-5 w-5" /></button>
+            <button type="button" aria-label={pj.prevAria} onClick={() => move(-1)} className={arrow}><ChevronLeft className="h-5 w-5" /></button>
+            <button type="button" aria-label={pj.nextAria} onClick={() => move(1)} className={arrow}><ChevronRight className="h-5 w-5" /></button>
           </div>
         </>
       ) : (
         <p role="status" className={cn(muted, "flex h-[320px] items-center justify-center px-6 text-center")}>
-          {isLoading ? "Loading projects…" : isError ? "Projects could not be loaded. Please refresh the page." : "No projects published yet."}
+          {isLoading ? pj.loading : isError ? pj.error : pj.empty}
         </p>
       )}
     </section>
