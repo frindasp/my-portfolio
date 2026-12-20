@@ -3,6 +3,7 @@
 import { MapPin, Calendar, Briefcase } from "lucide-react"
 import Link from "next/link"
 import type { Experience } from "@/lib/types"
+import { CompanyLogo } from "@/components/experience/company-logo"
 import { useTranslation } from "@/hooks/use-translation"
 
 function computePeriodLabel(startDate: string, endDate?: string | null): string {
@@ -53,10 +54,7 @@ export function ExperienceSection({ experiences }: ExperienceSectionProps) {
         {experiences.map((exp) => {
           const description = exp.description as string[]
           const skills = exp.skills ?? []
-          const images = exp.images ?? []
           const portfolios = exp.portfolios ?? []
-          // Try to find image with isLogo, otherwise use the first one
-          const firstImage = images.find(img => img.isLogo) || images[0]
 
           return (
             <li key={exp.id} id={exp.id} className="pl-8 relative group scroll-mt-20">
@@ -64,13 +62,7 @@ export function ExperienceSection({ experiences }: ExperienceSectionProps) {
               <span className="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full border-2 border-border bg-background transition-colors group-hover:border-primary" />
 
               {/* Company image if available */}
-              {firstImage && (
-                <img
-                  src={firstImage.url}
-                  alt={exp.company}
-                  className="w-10 h-10 rounded object-cover border border-border mb-2"
-                />
-              )}
+              <CompanyLogo exp={exp} className="mb-2 h-10 rounded" />
 
               {/* Role & Company — clickable to detail */}
               <Link

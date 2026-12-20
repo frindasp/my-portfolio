@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query"
 import Link from "next/link"
 import { ArrowLeft, Briefcase, Calendar, MapPin, FolderOpen } from "lucide-react"
 import { Skeleton } from "@/components/ui/skeleton"
+import { CompanyLogo } from "./company-logo"
 import { PortfolioCard } from "@/components/portfolio/portfolio-card"
 import type { Experience, Portfolio } from "@/lib/types"
 import { useTranslation } from "@/hooks/use-translation"
@@ -87,13 +88,7 @@ export function ExperienceDetail({ id }: { id: string }) {
 
       {/* Header */}
       <div className="space-y-3">
-        {images[0] && (
-          <img
-            src={images[0].url}
-            alt={exp.company}
-            className="w-16 h-16 rounded-xl object-cover border border-border"
-          />
-        )}
+        <CompanyLogo exp={exp} className="h-16 rounded-xl" />
         <h1 className="text-3xl font-bold tracking-tight">{exp.role}</h1>
         <p className="text-lg text-muted-foreground">
           {exp.company}
