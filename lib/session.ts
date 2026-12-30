@@ -2,16 +2,22 @@ import { PrismaClient } from "@prisma/client";
 import { cookies } from "next/headers";
 import { GUEST_COOKIE, guestEmail } from "@/lib/guest";
 import { pusherServer } from "@/lib/pusher";
+import { createSessionToken, readSessionToken, SESSION_SECONDS } from "@/lib/session-token";
 
 const prisma = new PrismaClient();
+
+/** The signed-in user's id, or undefined. */
+export async function getSessionUserId() {
+  return readSessionToken((await cookies()).get("portfolio_session")?.value);
+}
 
 /** Signs the user in, and moves the chat they had as an anonymous visitor to their account. */
 export async function startSession(userId: string) {
   const cookieStore = await cookies();
-  cookieStore.set("portfolio_session", userId, {
+  cookieStore.set("portfolio_session", createSessionToken(userId), {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
-    maxAge: 7 * 24 * 60 * 60,
+    maxAge: SESSION_SECONDS,
     path: "/",
   });
 
@@ -50,6 +56,6 @@ export async function moveGuestChat(from: string, userId: string) {
   ]);
   // An open CMS moves the chat to the other tab. The move itself is done, so a failure here is harmless.
   await pusherServer
-    .trigger("admin-notifications", "conversation-moved", { conversationId: conversation.id })
+    .trigger("private-admin-notifications", "conversation-moved", { conversationId: conversation.id })
     .catch(console.error);
 }

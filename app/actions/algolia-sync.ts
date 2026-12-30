@@ -10,6 +10,7 @@ export async function syncToAlgolia() {
   try {
     // 1. Fetch Porfolios with their Tags and Experience
     const portfolios = await prisma.portfolio.findMany({
+      where: { isPublished: true },
       include: {
         tags: true,
         experience: true,
@@ -22,10 +23,16 @@ export async function syncToAlgolia() {
 
     // 2. Fetch Experiences separately (if they want to search experiences directly too)
     const experiences = await prisma.experience.findMany({
+      where: { isActive: true },
       include: {
         skills: true
       }
     })
+
+    const [drafts, hidden] = await Promise.all([
+      prisma.portfolio.findMany({ where: { isPublished: false }, select: { id: true } }),
+      prisma.experience.findMany({ where: { isActive: false }, select: { id: true } }),
+    ])
 
     const records: any[] = []
 
@@ -99,6 +106,11 @@ export async function syncToAlgolia() {
     await algoliaClient.saveObjects({
       indexName: INDEX_NAME,
       objects: records
+    })
+    // An earlier sync may have put them in the public index.
+    await algoliaClient.deleteObjects({
+      indexName: INDEX_NAME,
+      objectIDs: [...drafts.map(p => `portfolio-${p.id}`), ...hidden.map(e => `experience-${e.id}`)]
     })
 
     return { success: true, count: records.length }

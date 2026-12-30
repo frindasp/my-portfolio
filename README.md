@@ -39,6 +39,11 @@ npm run test:full
 - `store/` → state management.
 - `prisma/` → schema database.
 
+## Environment wajib
+
+- `AUTH_SECRET` → menandatangani cookie login. Tanpa ini semua login gagal.
+- `RESEND_WEBHOOK_SECRET` → signing secret webhook dari dashboard Resend. Tanpa ini `/api/webhook` menolak semua email.
+
 ## Catatan
 
 Untuk otomatisasi CI/CD, pakai `npm run test:full` sebagai single command di pipeline.

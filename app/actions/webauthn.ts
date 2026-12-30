@@ -2,7 +2,7 @@
 
 import { PrismaClient } from "@prisma/client";
 import { cookies } from "next/headers";
-import { startSession } from "@/lib/session";
+import { getSessionUserId, startSession } from "@/lib/session";
 import {
   generateRegistrationOptions,
   verifyRegistrationResponse,
@@ -19,14 +19,6 @@ const prisma = new PrismaClient();
 const RP_ID = process.env.NEXT_PUBLIC_RP_ID || "localhost";
 const RP_NAME = "Portfolio WebAuthn";
 const ORIGIN = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:5009";
-
-/**
- * Helper to get current user ID from session
- */
-async function getSessionUserId() {
-  const cookieStore = await cookies();
-  return cookieStore.get("portfolio_session")?.value;
-}
 
 /**
  * Generate Registration Options

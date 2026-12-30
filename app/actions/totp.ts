@@ -1,17 +1,11 @@
 "use server";
 
 import { PrismaClient } from "@prisma/client";
-import { cookies } from "next/headers";
-import { startSession } from "@/lib/session";
+import { getSessionUserId, startSession } from "@/lib/session";
 import * as OTPAuth from "otpauth";
 import QRCode from "qrcode";
 
 const prisma = new PrismaClient();
-
-async function getSessionUserId() {
-  const cookieStore = await cookies();
-  return cookieStore.get("portfolio_session")?.value;
-}
 
 /**
  * Generate TOTP secret and QR code for setup

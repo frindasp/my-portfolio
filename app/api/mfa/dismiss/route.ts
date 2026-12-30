@@ -1,14 +1,13 @@
 import { PrismaClient } from "@prisma/client";
-import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { logActivity } from "@/lib/activity-log";
+import { getSessionUserId } from "@/lib/session";
 
 const prisma = new PrismaClient();
 
 export async function POST(request: Request) {
   try {
-    const cookieStore = await cookies();
-    const userId = cookieStore.get("portfolio_session")?.value;
+    const userId = await getSessionUserId();
 
     if (!userId) {
       return NextResponse.json(

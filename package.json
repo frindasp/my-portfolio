@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "node scripts/lint.mjs",
     "typecheck": "tsc --noEmit",
-    "test": "npm run lint && npm run typecheck",
+    "test": "npm run lint && npm run typecheck && node --test scripts/session-token.test.mjs",
     "test:full": "npm run test && npm run build",
     "update:all": "npx -y npm-check-updates --reject prisma,@prisma/client,tailwindcss,typescript -u && npm install"
   },

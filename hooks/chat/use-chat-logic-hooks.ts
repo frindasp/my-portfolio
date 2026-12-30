@@ -52,7 +52,7 @@ export function useChatLogicHooks() {
         updateUserStatus(true);
         const convs = await getConversations();
         setConversations(convs);
-        const unreadMap = await getUnreadConversationCounts(currentUser.email, currentUser.id);
+        const unreadMap = await getUnreadConversationCounts();
         setUnreadCounts(unreadMap || {});
         const total = (Object.values(unreadMap || {}) as number[]).reduce((acc: number, val: number) => acc + (val > 0 ? val : 0), 0);
         setGlobalUnreadCount(total);
@@ -71,7 +71,9 @@ export function useChatLogicHooks() {
   }, [setGlobalUnreadCount]);
 
   useEffect(() => {
-    const channel = pusherClient.subscribe("admin-notifications");
+    // It carries everyone's messages, so the server lets only an admin in.
+    if (user?.role?.name?.toUpperCase() !== "ADMIN") return;
+    const channel = pusherClient.subscribe("private-admin-notifications");
     channel.bind("conversation-updated", (data: any) => {
       setConversations((prev) => {
         const idx = prev.findIndex((c) => c.id === data.conversationId);
@@ -94,19 +96,19 @@ export function useChatLogicHooks() {
         toast.info(t_chat.toasts.newMessage);
       }
     });
-    return () => { pusherClient.unsubscribe("admin-notifications"); };
+    return () => { pusherClient.unsubscribe("private-admin-notifications"); };
   }, [user, activeConvId, t_chat, setGlobalUnreadCount]);
 
   useEffect(() => {
     if (!activeConvId) return;
     const loadMessages = async () => {
       setLoadingMessages(true);
-      const history = await getMessages(undefined, undefined, activeConvId);
+      const history = await getMessages(activeConvId);
       setMessages(history);
       setLoadingMessages(false);
     };
     loadMessages();
-    const channelName = `conversation-${activeConvId}`;
+    const channelName = `private-conversation-${activeConvId}`;
     const channel = pusherClient.subscribe(channelName);
     channel.bind("new-message", (data: any) => {
       setMessages(prev => prev.some(m => m.id === data.id) ? prev : [...prev, data]);
@@ -148,7 +150,7 @@ export function useChatLogicHooks() {
     if (!content.trim() || sending || !activeConvId || !user) return;
     setSending(true);
     try {
-      const res = await sendChatMessage(content, user.email, user.id, activeConvId);
+      const res = await sendChatMessage(content, activeConvId);
       if (res.success && res.message) {
         setMessages((prev) =>
           prev.some((m) => m.id === res.message.id) ? prev : [...prev, res.message]

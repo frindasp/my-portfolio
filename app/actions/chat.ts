@@ -1,6 +1,7 @@
 "use server";
 
 import { PrismaClient } from "@prisma/client";
+import { getSessionUserId } from "@/lib/session";
 import { getCurrentUser } from "./auth";
 
 const prisma = new PrismaClient();
@@ -8,7 +9,8 @@ const prisma = new PrismaClient();
 /**
  * Get message history for a user
  */
-export async function getChatMessages(userId: string) {
+export async function getChatMessages() {
+  const userId = await getSessionUserId();
   if (!userId) return [];
 
   // Fetch all messages related to this user

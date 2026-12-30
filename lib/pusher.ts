@@ -18,6 +18,7 @@ export const pusherClient = process.env.NEXT_PUBLIC_PUSHER_KEY && process.env.NE
       process.env.NEXT_PUBLIC_PUSHER_KEY!,
       {
         cluster: process.env.NEXT_PUBLIC_PUSHER_CLUSTER!,
+        channelAuthorization: { endpoint: "/api/pusher/auth", transport: "ajax" },
       }
     )
   : ({} as any);

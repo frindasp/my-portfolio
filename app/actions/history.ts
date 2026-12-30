@@ -1,13 +1,12 @@
 "use server";
 
 import { PrismaClient } from "@prisma/client";
-import { cookies } from "next/headers";
+import { getSessionUserId } from "@/lib/session";
 
 const prisma = new PrismaClient();
 
 export async function getRecentActivities(limit = 5) {
-  const cookieStore = await cookies();
-  const userId = cookieStore.get("portfolio_session")?.value;
+  const userId = await getSessionUserId();
   if (!userId) return [];
 
   return prisma.historyActivityUser.findMany({
@@ -18,8 +17,7 @@ export async function getRecentActivities(limit = 5) {
 }
 
 export async function getHistoryActivities(page = 1, pageSize = 10) {
-  const cookieStore = await cookies();
-  const userId = cookieStore.get("portfolio_session")?.value;
+  const userId = await getSessionUserId();
   if (!userId) {
     return {
       items: [],

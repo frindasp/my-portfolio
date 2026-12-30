@@ -2,11 +2,12 @@
 
 import { PrismaClient } from "@prisma/client";
 import { cookies } from "next/headers";
-import { startSession } from "@/lib/session";
+import { getSessionUserId, startSession } from "@/lib/session";
 import { getOrCreateRole } from "@/lib/roles";
 import { sendEmail } from "@/lib/email";
 import bcrypt from "bcryptjs";
 import { logActivity } from "@/lib/activity-log";
+import { canOpenConversation, saveChatMessage, visibleTo } from "@/lib/chat";
 import { pusherServer } from "@/lib/pusher";
 
 const prisma = new PrismaClient();
@@ -301,8 +302,7 @@ export async function resetPassword(
  * Get current authenticated user
  */
 export async function getCurrentUser() {
-  const cookieStore = await cookies();
-  const userId = cookieStore.get("portfolio_session")?.value;
+  const userId = await getSessionUserId();
   if (!userId) return null;
 
   try {
@@ -315,55 +315,41 @@ export async function getCurrentUser() {
   }
 }
 
-/**
- * Fetch messages for the user or a specific conversation.
- */
-export async function getMessages(email?: string, userId?: string, conversationId?: string) {
-  try {
-    const userInclude = {
-      select: {
-        name: true,
-        email: true,
-        role: { select: { name: true } },
-        UserImage: { select: { imageUrl: true } }
-      }
-    };
+/** The signed-in user, or null when they may not open this conversation. */
+async function getConversationUser(conversationId: string) {
+  const user = await getCurrentUser();
+  return user && (await canOpenConversation(user, conversationId)) ? user : null;
+}
 
-    let messages: any[] = [];
-    if (conversationId) {
-      messages = await prisma.message.findMany({
-        where: { conversationId },
-        orderBy: { createdAt: "asc" },
-        include: { 
-          user: userInclude,
-          conversation: { select: { adminAlias: true, userAlias: true } }
+/**
+ * Fetch the messages of a conversation the signed-in user may open.
+ */
+export async function getMessages(conversationId: string) {
+  try {
+    if (!(await getConversationUser(conversationId))) return [];
+
+    const messages = await prisma.message.findMany({
+      where: { conversationId },
+      orderBy: { createdAt: "asc" },
+      include: {
+        user: {
+          select: {
+            name: true,
+            email: true,
+            role: { select: { name: true } },
+            UserImage: { select: { imageUrl: true } }
+          }
         },
-      });
-    } else if (email || userId) {
-      const normalizedEmail = email?.trim().toLowerCase();
-      messages = await prisma.message.findMany({
-        where: {
-          OR: [
-            ...(normalizedEmail ? [{ senderEmail: normalizedEmail }] : []),
-            ...(userId ? [{ senderId: userId }] : []),
-          ],
-        },
-        orderBy: { createdAt: "asc" },
-        include: { 
-          user: userInclude,
-          conversation: { select: { adminAlias: true, userAlias: true } }
-        },
-      });
-    } else {
-      return [];
-    }
+        conversation: { select: { adminAlias: true, userAlias: true } }
+      },
+    });
 
     // Fallback: If an admin message has no senderId/user attached, find the admin user by senderEmail
     const adminEmailsToLookup = Array.from(
       new Set(
         messages
           .filter(m => m.isAdmin && !m.user && m.senderEmail)
-          .map(m => m.senderEmail)
+          .map(m => m.senderEmail as string)
       )
     );
 
@@ -421,93 +407,15 @@ export async function createConversation(title: string) {
 }
 
 /**
- * Send a chat message
+ * Send a chat message as the signed-in user
  */
-export async function sendChatMessage(
-  content: string,
-  email?: string,
-  userId?: string,
-  conversationId?: string,
-) {
+export async function sendChatMessage(content: string, conversationId: string) {
   if (!content.trim()) return { success: false, error: "Content is required" };
 
   try {
-    let finalConvId = conversationId;
-
-    // If no conversationId, try to find or create one for this user/email
-    if (!finalConvId && (email || userId)) {
-      const emailToUse = email?.trim().toLowerCase();
-      
-      let existingConv = await prisma.conversation.findFirst({
-        where: {
-          OR: [
-            ...(emailToUse ? [{ email: emailToUse }] : []),
-            ...(userId ? [{ messages: { some: { senderId: userId } } }] : [])
-          ]
-        },
-        orderBy: { updatedAt: "desc" }
-      });
-
-      if (!existingConv) {
-        existingConv = await prisma.conversation.create({
-          data: {
-            email: emailToUse || "guest@anonymous.com",
-            name: emailToUse ? emailToUse.split("@")[0] : "Guest",
-            title: "Live Chat Session",
-          }
-        });
-      }
-      finalConvId = existingConv.id;
-    }
-
-    const message = await prisma.message.create({
-      data: {
-        content,
-        senderEmail: email || null,
-        senderId: userId || null,
-        conversationId: finalConvId || null,
-        isAdmin: false,
-        status: 'SENT',
-      },
-      include: {
-        user: { 
-          select: { 
-            name: true, 
-            email: true,
-            role: { select: { name: true } },
-            UserImage: { select: { imageUrl: true } }
-          } 
-        },
-      }
-    });
-
-    if (finalConvId) {
-      const conversation = await prisma.conversation.update({
-        where: { id: finalConvId },
-        data: { updatedAt: new Date() }
-      });
-
-      // Trigger Pusher
-      const pusherMessage = {
-        ...message,
-        senderRole: "user",
-        sender: { 
-          name: message.user?.name || conversation.name || message.senderEmail || "Guest",
-          imageUrl: message.user?.UserImage?.imageUrl || null
-        }
-      };
-
-      // The message is saved, so a failure here must not make the sender send it again.
-      await Promise.all([
-        pusherServer.trigger(`conversation-${finalConvId}`, "new-message", pusherMessage),
-        pusherServer.trigger("admin-notifications", "conversation-updated", {
-          conversationId: finalConvId,
-          lastMessage: pusherMessage
-        }),
-      ]).catch((error) => console.error("Pusher error:", error));
-    }
-
-    return { success: true, message };
+    const user = await getConversationUser(conversationId);
+    if (!user) return { success: false, error: "Unauthorized" };
+    return { success: true, message: await saveChatMessage(content, conversationId, user.email, user.id) };
   } catch (error) {
     console.error("sendChatMessage error:", error);
     return { success: false, error: "Failed to send message" };
@@ -517,26 +425,12 @@ export async function sendChatMessage(
 /**
  * Get all conversations for a user
  */
-export async function getConversations(email?: string, userId?: string) {
-  const currentUser = await getCurrentUser();
-  const resolvedEmail = (currentUser?.email || email)?.trim().toLowerCase();
-  const resolvedUserId = currentUser?.id || userId || "GUEST";
-
-  if (!resolvedEmail && !resolvedUserId && !currentUser) return [];
-
-  const isAdmin = currentUser?.role?.name === "Admin";
-
-  const findWhere = isAdmin 
-    ? {} 
-    : { 
-        OR: [
-          { email: resolvedEmail || undefined },
-          { messages: { some: { senderId: resolvedUserId || undefined } } }
-        ]
-      };
+export async function getConversations() {
+  const user = await getCurrentUser();
+  if (!user) return [];
 
   const conversations = await prisma.conversation.findMany({
-    where: findWhere,
+    where: visibleTo(user),
     orderBy: { updatedAt: "desc" },
     include: {
       messages: {
@@ -550,7 +444,7 @@ export async function getConversations(email?: string, userId?: string) {
   const states = await prisma.conversationReadState.findMany({
     where: {
       conversationId: { in: conversations.map(c => c.id) },
-      userId: resolvedUserId,
+      userId: user.id,
     },
   });
 
@@ -574,6 +468,7 @@ export async function getConversations(email?: string, userId?: string) {
 
 export async function updateConversationAlias(conversationId: string, userAlias: string, adminAlias: string) {
   try {
+    if (!(await getConversationUser(conversationId))) return { success: false };
     await prisma.conversation.update({
       where: { id: conversationId },
       data: { userAlias, adminAlias }
@@ -584,18 +479,16 @@ export async function updateConversationAlias(conversationId: string, userAlias:
   }
 }
 
-export async function getUnreadConversationCounts(email?: string, userId?: string) {
-  const currentUser = await getCurrentUser();
-  const resolvedEmail = (currentUser?.email || email)?.trim().toLowerCase();
-  const resolvedUserId = currentUser?.id || userId || null;
-
-  if (!resolvedEmail && !resolvedUserId) return {};
+export async function getUnreadConversationCounts() {
+  const user = await getCurrentUser();
+  if (!user) return {};
+  const email = user.email.trim().toLowerCase();
 
   const allConversations = await prisma.conversation.findMany({
     where: {
       OR: [
-        { email: resolvedEmail || undefined },
-        { messages: { some: { senderEmail: resolvedEmail || undefined } } }
+        { email },
+        { messages: { some: { senderEmail: email } } }
       ]
     },
     select: {
@@ -608,7 +501,7 @@ export async function getUnreadConversationCounts(email?: string, userId?: strin
   const readStates = await prisma.conversationReadState.findMany({
     where: {
       conversationId: { in: convIds },
-      userId: resolvedUserId || "GUEST",
+      userId: user.id,
     }
   });
 
@@ -639,17 +532,15 @@ export async function getUnreadConversationCounts(email?: string, userId?: strin
   return unreadMap;
 }
 
-export async function markConversationAsRead(conversationId: string, userId?: string) {
-  if (!conversationId) return { success: false, error: "Conversation ID is required" };
-  
-  const currentUser = await getCurrentUser();
-  const resolvedUserId = currentUser?.id || userId || "GUEST";
+export async function markConversationAsRead(conversationId: string) {
+  const user = await getConversationUser(conversationId);
+  if (!user) return { success: false };
 
   await prisma.conversationReadState.upsert({
     where: {
       conversationId_userId: {
         conversationId,
-        userId: resolvedUserId,
+        userId: user.id,
       }
     },
     update: { 
@@ -658,7 +549,7 @@ export async function markConversationAsRead(conversationId: string, userId?: st
     },
     create: {
       conversationId,
-      userId: resolvedUserId,
+      userId: user.id,
       lastReadAt: new Date(),
       isRead: true,
     }
@@ -675,7 +566,7 @@ export async function markConversationAsRead(conversationId: string, userId?: st
   });
 
   // Trigger Pusher notification for the admin
-  await pusherServer.trigger(`conversation-${conversationId}`, "conversation-status-updated", {
+  await pusherServer.trigger(`private-conversation-${conversationId}`, "conversation-status-updated", {
     conversationId,
     status: "READ",
   }).catch((error: unknown) => console.error("Pusher error:", error));
@@ -683,73 +574,69 @@ export async function markConversationAsRead(conversationId: string, userId?: st
   return { success: true };
 }
 
-export async function toggleConversationReadStatus(conversationId: string, isRead: boolean, userId?: string) {
-  if (!conversationId) return { success: false };
-  const currentUser = await getCurrentUser();
-  const resolvedUserId = currentUser?.id || userId || "GUEST";
+export async function toggleConversationReadStatus(conversationId: string, isRead: boolean) {
+  const user = await getConversationUser(conversationId);
+  if (!user) return { success: false };
 
   await prisma.conversationReadState.upsert({
-    where: { conversationId_userId: { conversationId, userId: resolvedUserId } },
+    where: { conversationId_userId: { conversationId, userId: user.id } },
     update: { isRead },
-    create: { conversationId, userId: resolvedUserId, isRead },
+    create: { conversationId, userId: user.id, isRead },
   });
   return { success: true };
 }
 
-export async function toggleConversationPinnedStatus(conversationId: string, isPinned: boolean, userId?: string) {
-  if (!conversationId) return { success: false };
-  const currentUser = await getCurrentUser();
-  const resolvedUserId = currentUser?.id || userId || "GUEST";
+export async function toggleConversationPinnedStatus(conversationId: string, isPinned: boolean) {
+  const user = await getConversationUser(conversationId);
+  if (!user) return { success: false };
 
   await prisma.conversationReadState.upsert({
-    where: { conversationId_userId: { conversationId, userId: resolvedUserId } },
+    where: { conversationId_userId: { conversationId, userId: user.id } },
     update: { isPinned },
-    create: { conversationId, userId: resolvedUserId, isPinned },
+    create: { conversationId, userId: user.id, isPinned },
   });
   return { success: true };
 }
 
-export async function toggleConversationFavoriteStatus(conversationId: string, isFavorite: boolean, userId?: string) {
-  if (!conversationId) return { success: false };
-  const currentUser = await getCurrentUser();
-  const resolvedUserId = currentUser?.id || userId || "GUEST";
+export async function toggleConversationFavoriteStatus(conversationId: string, isFavorite: boolean) {
+  const user = await getConversationUser(conversationId);
+  if (!user) return { success: false };
 
   await prisma.conversationReadState.upsert({
-    where: { conversationId_userId: { conversationId, userId: resolvedUserId } },
+    where: { conversationId_userId: { conversationId, userId: user.id } },
     update: { isFavorite },
-    create: { conversationId, userId: resolvedUserId, isFavorite },
+    create: { conversationId, userId: user.id, isFavorite },
   });
   return { success: true };
 }
 
-export async function toggleConversationArchivedStatus(conversationId: string, isArchived: boolean, userId?: string) {
-  if (!conversationId) return { success: false };
-  const currentUser = await getCurrentUser();
-  const resolvedUserId = currentUser?.id || userId || "GUEST";
+export async function toggleConversationArchivedStatus(conversationId: string, isArchived: boolean) {
+  const user = await getConversationUser(conversationId);
+  if (!user) return { success: false };
 
   await prisma.conversationReadState.upsert({
-    where: { conversationId_userId: { conversationId, userId: resolvedUserId } },
+    where: { conversationId_userId: { conversationId, userId: user.id } },
     update: { isArchived },
-    create: { conversationId, userId: resolvedUserId, isArchived },
+    create: { conversationId, userId: user.id, isArchived },
   });
   return { success: true };
 }
 
-export async function toggleConversationMutedStatus(conversationId: string, isMuted: boolean, userId?: string) {
-  if (!conversationId) return { success: false };
-  const currentUser = await getCurrentUser();
-  const resolvedUserId = currentUser?.id || userId || "GUEST";
+export async function toggleConversationMutedStatus(conversationId: string, isMuted: boolean) {
+  const user = await getConversationUser(conversationId);
+  if (!user) return { success: false };
 
   await prisma.conversationReadState.upsert({
-    where: { conversationId_userId: { conversationId, userId: resolvedUserId } },
+    where: { conversationId_userId: { conversationId, userId: user.id } },
     update: { isMuted },
-    create: { conversationId, userId: resolvedUserId, isMuted },
+    create: { conversationId, userId: user.id, isMuted },
   });
   return { success: true };
 }
 
 export async function clearConversationMessages(conversationId: string) {
   try {
+    if (!(await getConversationUser(conversationId))) return { success: false };
     await prisma.message.deleteMany({
       where: { conversationId }
     });
@@ -761,6 +648,7 @@ export async function clearConversationMessages(conversationId: string) {
 
 export async function deleteConversation(conversationId: string) {
   try {
+    if (!(await getConversationUser(conversationId))) return { success: false };
     await prisma.conversationReadState.deleteMany({
       where: { conversationId }
     });
@@ -787,7 +675,7 @@ export async function updateUserStatus(isOnline: boolean) {
       data: { isOnline, lastSeen }
     });
 
-    await pusherServer.trigger("user-status", "status-changed", {
+    await pusherServer.trigger("private-user-status", "status-changed", {
       userId: user.id,
       email: user.email,
       isOnline,

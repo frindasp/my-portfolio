@@ -1,12 +1,36 @@
 import { NextResponse } from "next/server";
 import { PrismaClient } from "@prisma/client";
+import { Resend } from "resend";
 import { logActivity } from "@/lib/activity-log";
 
 const prisma = new PrismaClient();
+const resend = new Resend(process.env.RESEND_API_KEY || "re_dummy");
 
 export async function POST(req: Request) {
+  const webhookSecret = process.env.RESEND_WEBHOOK_SECRET;
+  if (!webhookSecret) {
+    console.error("RESEND_WEBHOOK_SECRET is not set, so the webhook was refused.");
+    return NextResponse.json({ success: false, error: "Webhook is not configured" }, { status: 503 });
+  }
+
+  // The signature covers the exact bytes, so this reads the text before parsing it.
+  const body = await req.text();
   try {
-    const payload = await req.json();
+    resend.webhooks.verify({
+      payload: body,
+      headers: {
+        id: req.headers.get("svix-id") ?? "",
+        timestamp: req.headers.get("svix-timestamp") ?? "",
+        signature: req.headers.get("svix-signature") ?? "",
+      },
+      webhookSecret,
+    });
+  } catch {
+    return NextResponse.json({ success: false, error: "Invalid signature" }, { status: 401 });
+  }
+
+  try {
+    const payload = JSON.parse(body);
     console.log(">>> Incoming Webhook Type:", payload.type);
     
     // Resend payloads usually have the main data at the root or under 'data'

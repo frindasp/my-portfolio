@@ -53,7 +53,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       setCheckingAuth(false);
 
       // Initial unread count
-      const countMap = await getUnreadConversationCounts(user.email, user.id);
+      const countMap = await getUnreadConversationCounts();
       const totalMessages = (Object.values(countMap || {}) as number[]).reduce((acc: number, val: number) => acc + (val > 0 ? val : 0), 0);
       setUnreadCount(totalMessages);
     };
@@ -61,19 +61,20 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   }, [router, pathname, clearGuestChat]);
 
   useEffect(() => {
-    if (!currentUser) return;
-    
+    // The channel carries everyone's messages, so the server lets only an admin in.
+    if (currentUser?.role?.name?.toUpperCase() !== "ADMIN") return;
+
     // Subscribe to admin notifications to catch new messages while on other pages
-    const channel = pusherClient.subscribe("admin-notifications");
+    const channel = pusherClient.subscribe("private-admin-notifications");
     channel.bind("conversation-updated", (data: any) => {
        // Re-fetch count for accuracy
-       getUnreadConversationCounts(currentUser.email, currentUser.id).then(map => {
+       getUnreadConversationCounts().then(map => {
          const total = (Object.values(map || {}) as number[]).reduce((acc: number, val: number) => acc + (val > 0 ? val : 0), 0);
          setUnreadCount(total);
        });
     });
 
-    return () => { pusherClient.unsubscribe("admin-notifications"); }
+    return () => { pusherClient.unsubscribe("private-admin-notifications"); }
   }, [currentUser]);
 
   // Global Browser Tab Notification

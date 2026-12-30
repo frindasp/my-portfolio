@@ -17,7 +17,7 @@ export function FloatingLiveChat() {
   // Listens on every page, so a reply also reaches a visitor who closed the chat.
   useEffect(() => {
     if (!conversationId) return;
-    const channelName = `conversation-${conversationId}`;
+    const channelName = `private-conversation-${conversationId}`;
     pusherClient.subscribe(channelName).bind("new-message", (message: GuestMessage) => {
       addMessage(message);
       if (message.isAdmin && !useMessagingStore.getState().isGuestDialogOpen) {

@@ -2,7 +2,7 @@
 
 import { PrismaClient } from "@prisma/client";
 import { cookies } from "next/headers";
-import { startSession } from "@/lib/session";
+import { getSessionUserId, startSession } from "@/lib/session";
 import { sendEmail } from "@/lib/email";
 import * as bcrypt from "bcryptjs";
 import { logActivity } from "@/lib/activity-log";
@@ -346,8 +346,7 @@ export async function resetPassword(email: string, token: string, newPw: string)
 }
 
 export async function logout() {
-  const cookieStore = await cookies();
-  const userId = cookieStore.get("portfolio_session")?.value;
+  const userId = await getSessionUserId();
 
   if (userId) {
     await logActivity({
@@ -359,7 +358,7 @@ export async function logout() {
     });
   }
 
-  cookieStore.delete("portfolio_session");
+  (await cookies()).delete("portfolio_session");
   return { success: true };
 }
 
@@ -379,8 +378,7 @@ export async function getTotalMessageCount() {
 }
 
 export async function getCurrentUser() {
-  const cookieStore = await cookies();
-  const userId = cookieStore.get("portfolio_session")?.value;
+  const userId = await getSessionUserId();
   if (!userId) return null;
 
   try {
@@ -410,8 +408,7 @@ export async function updateAvatar({
   fileBase64?: string;
   fileName?: string;
 }) {
-  const cookieStore = await cookies();
-  const userId = cookieStore.get("portfolio_session")?.value;
+  const userId = await getSessionUserId();
   if (!userId) {
     return { success: false, error: "Unauthorized" };
   }
@@ -479,8 +476,7 @@ export async function updateCurrentUserFullName(fullName: string) {
     return { success: false, error: "Full name is required" };
   }
 
-  const cookieStore = await cookies();
-  const userId = cookieStore.get("portfolio_session")?.value;
+  const userId = await getSessionUserId();
   if (!userId) {
     return { success: false, error: "Unauthorized" };
   }
@@ -510,13 +506,11 @@ export async function updateCurrentUserFullName(fullName: string) {
 }
 
 export async function getAuthStatus() {
-  const cookieStore = await cookies();
-  return Boolean(cookieStore.get("portfolio_session")?.value);
+  return Boolean(await getSessionUserId());
 }
 
 export async function getPasswordStatus() {
-  const cookieStore = await cookies();
-  const userId = cookieStore.get("portfolio_session")?.value;
+  const userId = await getSessionUserId();
   if (!userId) {
     return { hasPassword: true, email: "" };
   }
@@ -550,8 +544,7 @@ export async function changePassword({
     return { success: false, error: "Password baru minimal 6 karakter" };
   }
 
-  const cookieStore = await cookies();
-  const userId = cookieStore.get("portfolio_session")?.value;
+  const userId = await getSessionUserId();
   if (!userId) {
     return { success: false, error: "Unauthorized" };
   }

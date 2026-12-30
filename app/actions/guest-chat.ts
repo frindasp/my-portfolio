@@ -4,7 +4,7 @@ import { randomUUID } from "crypto";
 import { PrismaClient } from "@prisma/client";
 import { cookies } from "next/headers";
 import { GUEST_COOKIE, guestEmail } from "@/lib/guest";
-import { sendChatMessage } from "./messaging";
+import { saveChatMessage } from "@/lib/chat";
 
 const prisma = new PrismaClient();
 
@@ -54,8 +54,7 @@ export async function sendGuestMessage(content: string, name = "", topic = "") {
   });
   if (recent >= 20) return null;
 
-  const { message } = await sendChatMessage(text, email, undefined, conversation.id);
-  if (!message) return null;
+  const message = await saveChatMessage(text, conversation.id, email);
   const { id, isAdmin, createdAt } = message;
   return { conversationId: conversation.id, message: { id, content: message.content, isAdmin, createdAt } };
 }
